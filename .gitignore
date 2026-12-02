@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.dev.vars
+.wrangler/
+.env
+*.local.ts
+*.local.test.ts
+.env.*
+!.env.example
+!.dev.vars.example
+.DS_Store
+.design/
+data/
+.shots/
+backup*.sql

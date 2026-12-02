@@ -1,0 +1,308 @@
+/* designs: TV · Playing, G (open dock). The video sits inset; our controls sit under it on the ink ground, never over the embed. */
+.player {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 32px 64px 36px;
+  background: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.frame {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 24px;
+  background: var(--surface);
+}
+
+/* Idle or full screen: the dock hides and the video takes the whole screen. */
+.player[data-bare] {
+  padding: 0;
+  background: #000;
+}
+
+.player[data-bare] .frame {
+  border-radius: 0;
+}
+
+.dock {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 0 8px;
+}
+
+.dock[hidden] {
+  display: none;
+}
+
+/* The player note and the "not saved" banner: a small line above the timeline, right-aligned. */
+.status {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-5);
+  margin-bottom: -8px;
+}
+
+.note,
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.note {
+  animation: fade 6s forwards;
+}
+
+/* Amber dot: live state. */
+.note::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Elapsed · line · total. */
+.timeline {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.time {
+  flex: none;
+  width: 72px;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.time:last-child {
+  color: var(--muted);
+  font-weight: 400;
+  text-align: right;
+}
+
+/* A 4px amber line with a white thumb; the hit area is taller than the line. */
+.slider {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-3);
+  outline: none;
+}
+
+.slider:focus-visible {
+  box-shadow: var(--ring);
+}
+
+.fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.thumb {
+  position: absolute;
+  top: -5px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: var(--radius-full);
+  background: var(--text);
+}
+
+/* Title left, transport centre, tools right. The right column never shrinks below its content; the title gives way. */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
+  align-items: center;
+  gap: 24px;
+}
+
+.lead,
+.buttons,
+.tools {
+  display: flex;
+  align-items: center;
+}
+
+.lead {
+  gap: 16px;
+  min-width: 0;
+}
+
+.buttons {
+  gap: 6px;
+}
+
+.tools {
+  justify-content: flex-end;
+  gap: 14px;
+  white-space: nowrap;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  overflow: hidden;
+  font: 700 26px var(--font-head);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 17px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Every control is a bare shape on ink; a focused text button also gets the surface-2 fill. */
+.back,
+.far,
+.near,
+.text,
+.icon,
+.play,
+.switch button {
+  flex: none;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.back,
+.icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+}
+
+.back {
+  color: var(--text-soft);
+}
+
+.far,
+.near {
+  height: 56px;
+  font-weight: 600;
+}
+
+.far {
+  padding: 0 14px;
+  color: var(--muted);
+  font-size: 19px;
+}
+
+.near {
+  padding: 0 18px;
+  color: var(--text-soft);
+  font-size: 21px;
+}
+
+.text {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 18px;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.back:focus-visible,
+.far:focus-visible,
+.near:focus-visible,
+.text:focus-visible,
+.icon:focus-visible {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.near:focus-visible {
+  font-weight: 700;
+}
+
+/* The one filled control: an 80px white circle. */
+.play {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  margin: 0 12px;
+  padding: 0;
+  background: var(--text);
+  color: var(--ink);
+}
+
+/* Player switch: a pill segmented control. The active segment reads "Player 1", the others just their number. */
+.switch {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+}
+
+.switch button {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 14px;
+  color: var(--muted);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.switch .active {
+  padding: 0 16px;
+  background: var(--surface-3);
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* Phone connected: green; muted when not. */
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-left: 4px;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+}
+
+.on {
+  background: var(--ok);
+}
+
+@keyframes fade {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

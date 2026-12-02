@@ -1,0 +1,463 @@
+.page {
+  padding-bottom: var(--space-9);
+}
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 0 var(--safe-x);
+}
+
+/* Sticky under the app header, so the season stays in view while the list scrolls under it. */
+.tabs {
+  min-width: 0;
+  position: sticky;
+  top: var(--header-h);
+  z-index: 1;
+  display: flex;
+  gap: var(--space-3);
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-4) var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--ink);
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* Season chips: pills, 8% white (designs). */
+.tab {
+  flex: none;
+  min-height: 44px;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--veil-soft);
+  color: var(--text-soft);
+  font-size: 20px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Hover only where it's real: a tap leaves touch screens "hovering", which would turn the selected tab's text white on white. */
+@media (hover: hover) {
+  .tab:not(.selected):hover {
+    color: var(--text);
+  }
+}
+
+.tab:focus-visible {
+  transform: scale(1.06);
+}
+
+.selected {
+  background: var(--text);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Padding leaves room for the focus ring. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-2);
+  list-style: none;
+}
+
+/* A link on the TV, a button on the phone. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  width: 100%;
+  padding: var(--space-3) var(--space-5) var(--space-3) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  scroll-margin: 120px 0 200px; /* clear of the sticky tabs above; the next episode peeks below */
+  transition: transform 140ms ease-out, background-color 140ms;
+}
+
+.row:focus-visible {
+  background: var(--surface-3);
+  transform: scale(1.02);
+}
+
+/* The current episode (the one Play starts): an accent edge on the row, an accent "E4" on the card. */
+.row[aria-current]:not(:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.row:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.still {
+  position: relative;
+  flex: none;
+  width: 288px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.still img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.track {
+  position: absolute;
+  inset: auto 0 0;
+  height: 6px;
+  background: rgb(255 255 255 / 0.25);
+}
+
+.fill {
+  height: 100%;
+  background: var(--accent);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+
+.name {
+  overflow: hidden;
+  font: 600 var(--text-lg) var(--font-head);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.runtime {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.blurb {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The episode row and its watched check beside it. */
+.rowWrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.rowWrap .row {
+  flex: 1;
+  min-width: 0;
+}
+
+.check {
+  flex: none;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.check:disabled,
+.cardCheck:disabled,
+.seasonMark:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* "Mark season watched", after the season chips. */
+.seasonMark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  margin-left: auto;
+  padding: 8px 18px 8px 12px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--veil-soft);
+  color: var(--text-soft);
+  font-size: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.seasonMark:focus-visible {
+  transform: scale(1.06);
+}
+
+/* TV card: the check sits on the still's top-right, shown on focus or hover, and always once watched. */
+.cardWrap {
+  position: relative;
+}
+
+.cardCheck {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  padding: 2px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--scrim);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 140ms;
+}
+
+.cardCheck svg {
+  width: 100%;
+  height: 100%;
+}
+
+.cardWrap:hover .cardCheck,
+.cardWrap:focus-within .cardCheck,
+.cardCheck[aria-pressed="true"] {
+  opacity: 1;
+}
+
+.check svg {
+  width: 100%;
+  height: 100%;
+}
+
+.cast {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: var(--text-md);
+}
+
+/* Phone: compact rows and a smaller still. */
+:global(.remote) .tabs {
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-2);
+}
+
+:global(.remote) .tab {
+  padding: var(--space-2) var(--space-4);
+}
+
+:global(.remote) .list {
+  gap: var(--space-2);
+}
+
+:global(.remote) .row {
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  scroll-margin: 64px 0 24px;
+}
+
+:global(.remote) .still {
+  width: 112px;
+}
+
+:global(.remote) .track {
+  height: 4px;
+}
+
+:global(.remote) .text {
+  gap: var(--space-1);
+}
+
+:global(.remote) .head {
+  gap: var(--space-2);
+}
+
+:global(.remote) .name {
+  font-size: var(--text-md);
+}
+
+/* Phone: the chips get the full width, the season button sits on its own line under them. */
+:global(.remote) .pickerHead {
+  flex-wrap: wrap;
+}
+
+:global(.remote) .tabs {
+  flex-basis: 100%;
+}
+
+:global(.remote) .seasonMark {
+  margin-left: 0;
+  min-height: 36px;
+  padding: 4px 12px 4px 8px;
+  font-size: 14px;
+}
+
+:global(.remote) .rowWrap {
+  gap: var(--space-1);
+}
+
+:global(.remote) .check,
+:global(.remote) .cast {
+  width: 32px;
+  height: 32px;
+}
+
+/* TV: "Episodes" with the season chips beside it, then a row of episode cards (designs: TV · Title). */
+.pickerHead {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.h2 {
+  margin-right: var(--space-5);
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.cards {
+  margin: 0 calc(-1 * var(--safe-x));
+}
+
+.cardItem {
+  flex: 0 0 360px;
+  min-width: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scroll-margin: 140px 120px 180px;
+}
+
+.card:focus-visible {
+  box-shadow: none;
+}
+
+.frame {
+  position: relative;
+  display: block;
+  width: 360px;
+  height: 202px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #1a2328;
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+}
+
+.card:focus-visible .frame {
+  transform: scale(1.06);
+  box-shadow: var(--ring), 0 24px 48px rgb(0 0 0 / 0.6);
+}
+
+.frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ep {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgb(11 12 14 / 0.6);
+  color: rgb(255 255 255 / 0.8);
+  font-size: 18px;
+}
+
+.card[aria-current] .ep {
+  background: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.card[aria-current]:not(:focus-visible) .frame {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+.edge {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 6px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+}
+
+.done {
+  background: #5b5f66;
+}
+
+.cardTitle {
+  overflow: hidden;
+  font-size: 22px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cardMeta {
+  color: var(--muted);
+  font-size: 18px;
+}
+
+:global(.remote) .tab {
+  padding: 8px 16px;
+  background: var(--surface-2);
+  font-size: 14px;
+}
+
+:global(.remote) .selected {
+  background: var(--text);
+  color: var(--ink);
+}
+
+/* No aspect-ratio on Chromium 79 (2021 LG webOS): a padding spacer holds the 16:9 box open. */
+@supports not (aspect-ratio: 1) {
+  .still::before {
+    content: "";
+    display: block;
+    padding-top: 56.25%;
+  }
+}

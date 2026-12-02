@@ -1,0 +1,16 @@
+services:
+  embed:
+    build: .
+    restart: unless-stopped
+    environment:
+      MOVIES_DIR: /movies
+      APP_ORIGIN: ${APP_ORIGIN}
+      EMBED_SECRET: ${EMBED_SECRET}
+    volumes:
+      - ${MOVIES_PATH}:/movies:ro
+    # No published port: Caddy reaches it on the shared network.
+    networks: [caddy]
+
+networks:
+  caddy:
+    external: true

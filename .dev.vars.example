@@ -1,0 +1,6 @@
+# Local dev secrets for `wrangler dev`. Copy to .dev.vars (gitignored). Production uses `wrangler secret put`.
+# TMDB v3 API key: https://www.themoviedb.org/settings/api
+TMDB_API_KEY=
+# The self-hosted player (embed-service/). Its origin and the same EMBED_SECRET it uses. Production: `wrangler secret put`.
+EMBED_BASE=
+EMBED_SECRET=

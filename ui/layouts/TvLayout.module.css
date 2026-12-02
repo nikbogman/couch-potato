@@ -1,0 +1,114 @@
+/* Pinned. Transparent over a title page's backdrop at the top; solid once scrolled, so cards slide under it, not through it. */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-h);
+  padding: 0 var(--safe-x);
+  transition: background-color 200ms, box-shadow 200ms;
+}
+
+.scrolled {
+  background: var(--ink);
+  box-shadow: 0 12px 24px rgb(0 0 0 / 0.6);
+}
+
+/* Brand left, tabs centred, Search and phone status right (designs: TV · Home). */
+.left,
+.right {
+  display: flex;
+  flex: 1;
+  align-items: center;
+}
+
+.right {
+  justify-content: flex-end;
+  gap: 20px;
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+  background: var(--veil-soft);
+}
+
+/* Opens Settings: the signed-in account's initial. */
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: var(--ink);
+  font-size: var(--text-md);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Title pages: Back only (designs: TV · Title). */
+.back {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 400 20px var(--font-body);
+  cursor: pointer;
+}
+
+.back:hover {
+  color: var(--text);
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font: 700 26px var(--font-head);
+  letter-spacing: -0.035em;
+}
+
+.nav {
+  display: flex;
+  gap: var(--space-2);
+  padding: 6px;
+  border-radius: var(--radius-full);
+  background: var(--veil-soft);
+}
+
+.pill {
+  padding: var(--space-3) 26px;
+  border-radius: var(--radius-full);
+  color: var(--text-soft);
+  font-size: 22px;
+  font-weight: 500;
+  transition: color 180ms ease-out, background-color 180ms ease-out;
+}
+
+.pill:hover {
+  color: var(--text);
+}
+
+.pill:focus-visible {
+  box-shadow: 0 0 0 3px var(--text);
+}
+
+.active {
+  background: var(--text);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.active:hover {
+  color: var(--ink);
+}

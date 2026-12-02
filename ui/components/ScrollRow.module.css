@@ -1,0 +1,70 @@
+/* Overflow-x also clips vertically, so the padding must cover the focused card's lift, ring and halo (about 30px) above and below. */
+.track {
+  display: flex;
+  gap: var(--space-6);
+  margin: 0;
+  padding: var(--space-6) var(--safe-x) var(--space-7);
+  overflow-x: auto;
+  overscroll-behavior-x: contain; /* a trackpad swipe at the end of a row must not navigate Back */
+  list-style: none;
+  scrollbar-width: none; /* the native bar clutters the gap between rows; focus, arrows, wheel and swipe scroll it */
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.row {
+  position: relative;
+}
+
+/* Apple TV style: a round frosted button over each end of the row. Mouse only, and only while it's the input in use. */
+.arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: rgb(28 29 33 / 0.72);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.45), inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  color: var(--text);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%) scale(0.9);
+  transition: opacity 180ms ease-out, transform 180ms ease-out, background-color 180ms;
+}
+
+.prev {
+  left: 20px;
+}
+
+.next {
+  right: 20px;
+}
+
+:global(html[data-mouse]) .row:hover .arrow:not(:disabled) {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%) scale(1);
+}
+
+.arrow:hover {
+  background: rgb(60 62 68 / 0.85);
+}
+
+:global(.remote) .arrow {
+  display: none;
+}
+
+:global(.remote) .track {
+  gap: var(--space-3);
+  padding: var(--space-2) var(--safe-x) var(--space-4);
+}

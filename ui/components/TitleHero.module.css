@@ -1,0 +1,319 @@
+/* TV title page (designs: TV · Title): fills the screen. The backdrop is full-bleed and fades into the ground on the left
+   (behind the text) and at the bottom, so it never shows as a cropped picture in a frame. */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+  /* Runs up behind the transparent Back header, as on the design. */
+  margin-top: calc(-1 * var(--header-h));
+  padding: var(--header-h) var(--safe-x) 0;
+  overflow: hidden;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%; /* faces sit high in most stills */
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, var(--ink) 0%, rgb(11 12 14 / 0) 35%),
+    linear-gradient(180deg, rgb(11 12 14 / 0.7) 0%, rgb(11 12 14 / 0) 22%),
+    linear-gradient(90deg, var(--ink) 0%, rgb(11 12 14 / 0.88) 32%, rgb(11 12 14 / 0.25) 62%, rgb(11 12 14 / 0) 80%);
+}
+
+/* Series: shorter, so the episode row starts on the first screen. */
+.series {
+  min-height: 0;
+  padding-top: calc(var(--header-h) + 80px);
+  padding-bottom: var(--space-7);
+}
+
+/* TV Home's hero (compact): shorter, the same full-bleed backdrop running up behind the header and into the rows below. */
+.compact {
+  min-height: 0;
+  /* Home's page padding sits above the hero too: pull up past it as well, or a strip of bare ground shows above the backdrop. */
+  margin-top: calc(-1 * (var(--header-h) + var(--space-6)));
+  padding-top: calc(var(--header-h) + var(--space-6) + var(--space-8));
+  padding-bottom: var(--space-8);
+}
+
+.info {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 860px;
+}
+
+/* The hero is far wider than 16:9 is tall, so a covering backdrop lost its top and bottom. Here the whole still shows,
+   full height on the right, its left edge fading into the ground behind the text. */
+.compact .backdrop {
+  left: auto;
+  width: auto;
+  aspect-ratio: 16 / 9;
+  object-position: center;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 35%);
+}
+
+.compact .info {
+  gap: 22px;
+  max-width: 760px;
+}
+
+.eyebrow {
+  color: var(--muted);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.compact .eyebrow {
+  color: var(--accent);
+}
+
+.title {
+  font-size: 104px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.compact .title {
+  font-size: 96px;
+}
+
+.meta,
+.metaItem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: var(--text-soft);
+  font-size: 22px;
+}
+
+.overview {
+  display: -webkit-box;
+  max-width: 760px;
+  overflow: hidden;
+  color: var(--text-soft);
+  font-size: 24px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+.compact .overview {
+  max-width: 680px;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+/* Wider than the text column, so every action fits on one line. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--safe-x));
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.compact .actions {
+  margin-top: 12px;
+}
+
+/* Primary: white fill, dark text, play icon (style tile). */
+.play {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  height: 72px;
+  padding: 0 40px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--text);
+  color: var(--ink);
+  font: 600 24px var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 180ms ease-out, background-color 180ms ease-out;
+}
+
+.play:hover {
+  background: #fff;
+}
+
+.play:focus-visible {
+  transform: scale(1.04);
+}
+
+.play:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Everything else: 14% white. */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 72px;
+  padding: 0 32px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--veil);
+  color: var(--text);
+  font: 600 24px var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 180ms ease-out, background-color 180ms ease-out;
+}
+
+/* A list icon on its own: no fill, no padding; the colour and fill say everything. */
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  cursor: pointer;
+  transition: transform 180ms ease-out;
+}
+
+.icon:hover,
+.icon:focus-visible {
+  transform: scale(1.1);
+}
+
+.icon:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.toggle:hover {
+  background: rgb(255 255 255 / 0.22);
+}
+
+.toggle:focus-visible {
+  transform: scale(1.04);
+}
+
+.toggle:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.aside {
+  color: var(--muted);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Phone: backdrop on top, text below, full-width actions (style tile: title 32, body 16, eyebrow 12). */
+:global(.remote) .hero {
+  display: block;
+  min-height: 0;
+  margin-top: 0;
+  padding: 0;
+}
+
+:global(.remote) .backdrop {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: 100%;
+  height: 210px;
+  border-radius: 0;
+}
+
+:global(.remote) .scrim {
+  inset: 0 0 auto;
+  height: 210px;
+  background: linear-gradient(0deg, var(--ink) 0%, transparent 60%);
+}
+
+:global(.remote) .info {
+  gap: 12px;
+  max-width: none;
+  margin-top: -32px;
+  padding: 0 var(--safe-x) var(--space-5);
+}
+
+:global(.remote) .eyebrow {
+  font-size: 12px;
+}
+
+:global(.remote) .title {
+  font-size: 32px;
+  letter-spacing: -0.02em;
+}
+
+:global(.remote) .meta,
+:global(.remote) .metaItem {
+  gap: 8px;
+  font-size: 14px;
+}
+
+:global(.remote) .overview {
+  font-size: 16px;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+}
+
+:global(.remote) .actions {
+  flex-wrap: wrap;
+  width: auto;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* Play takes the rest of the line; the icon squares sit beside it; notes wrap below. */
+:global(.remote) .play {
+  flex: 1;
+  justify-content: center;
+  height: 52px;
+  padding: 0 var(--space-4);
+  font-size: 16px;
+}
+
+:global(.remote) .toggle {
+  height: 52px;
+  padding: 0 var(--space-4);
+  border-radius: 12px;
+  font-size: 15px;
+}
+
+:global(.remote) .icon {
+  width: 44px;
+  height: 52px;
+}
+
+:global(.remote) .icon svg {
+  width: 32px;
+  height: 32px;
+}
+
+:global(.remote) .aside {
+  flex-basis: 100%;
+}
+
+:global(.remote) .aside {
+  font-size: 14px;
+  text-align: center;
+}

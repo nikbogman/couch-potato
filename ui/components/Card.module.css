@@ -1,0 +1,220 @@
+.wrap {
+  position: relative;
+}
+
+/* Poster, then title and meta close beneath it: one unit. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  transition: transform 180ms ease-out;
+  /* Keyboard scrolling stops this far from the edge: the neighbouring card or row stays peeking, and a row's heading stays in view. */
+  scroll-margin: 140px 120px 180px;
+}
+
+/* The focused card sits above its neighbours (it overlaps them), lifts, and gets a white ring with a dark halo so it separates from any poster. */
+.wrap:has(.card:focus-visible) {
+  z-index: 2;
+}
+
+.card:focus-visible {
+  box-shadow: none; /* the ring goes on the poster */
+  transform: scale(1.06);
+}
+
+.card:focus-visible .poster {
+  box-shadow: var(--ring), 0 24px 48px rgb(0 0 0 / 0.6);
+  filter: brightness(1.08);
+}
+
+.poster {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+/* The image is out of flow so a taller image can't stretch the 2:3 box. */
+.poster img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.landscape {
+  aspect-ratio: 16 / 9;
+}
+
+/* Inset progress bar (designs: TV · Home). */
+.track {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.25);
+}
+
+.fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+/* Continue watching: the title sits in the frame, over a shade, so the meta line under it is only the time left. */
+.over {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 48px 16px 32px;
+  background: linear-gradient(0deg, rgb(11 12 14 / 0.85), transparent);
+  color: rgb(255 255 255 / 0.95);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.landscape {
+  border-radius: 16px;
+}
+
+/* Reachable by keyboard (Delete) at all times; the button itself shows only on hover or focus. */
+.remove {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--scrim);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 140ms;
+}
+
+.wrap:hover .remove,
+.wrap:focus-within .remove {
+  opacity: 1;
+}
+
+.fallback {
+  display: block;
+  padding: var(--space-4);
+  font: 700 var(--text-lg) var(--font-head);
+}
+
+.badge {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--scrim);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+/* Title reads first (white, semibold); meta recedes (muted, regular, smaller). */
+.title {
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  margin-top: calc(-1 * var(--space-2));
+  color: var(--muted);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}
+
+/* Phone: no hover lift, an always-visible 44px remove button. */
+:global(.remote) .card {
+  gap: var(--space-2);
+}
+
+:global(.remote) .card:hover,
+:global(.remote) .card:focus-visible {
+  transform: none;
+}
+
+:global(.remote) .poster {
+  border-radius: 10px;
+}
+
+:global(.remote) .track {
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  height: 4px;
+}
+
+:global(.remote) .over {
+  padding: 24px 10px 16px;
+  font-size: 16px;
+}
+
+:global(.remote) .title,
+:global(.remote) .meta {
+  font-size: 12px;
+}
+
+/* Phone poster cards: title only (designs: Phone · Explore); the time-left line stays on Continue watching. */
+:global(.remote) .card:not(:has(.landscape)) .meta {
+  display: none;
+}
+
+:global(.remote) .title {
+  color: var(--text-soft);
+  font-weight: 400;
+}
+
+:global(.remote) .remove {
+  top: var(--space-1);
+  right: var(--space-1);
+  width: 44px;
+  height: 44px;
+  opacity: 1;
+}
+
+:global(.remote) .badge {
+  left: var(--space-2);
+  bottom: var(--space-2);
+}
+
+:global(.remote) .meta {
+  margin-top: calc(-1 * var(--space-1));
+}
+
+/* Chromium 79 (2021 LG webOS) has no aspect-ratio: a padding spacer holds the box open instead. */
+@supports not (aspect-ratio: 1) {
+  .poster::before {
+    content: "";
+    display: block;
+    padding-top: 150%;
+  }
+  .poster.landscape::before {
+    padding-top: 56.25%;
+  }
+}

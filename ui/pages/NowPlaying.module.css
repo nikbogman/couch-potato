@@ -1,0 +1,234 @@
+/* Now playing on the phone or a TV (designs: Phone · Watch and cast). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px var(--safe-x) var(--space-6);
+}
+
+.idle {
+  color: var(--muted);
+}
+
+.idle a {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+/* Casting: the TV's still, with an "On Living room" badge. */
+.still {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 196px;
+  padding: 12px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #1a2328;
+}
+
+.still img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.on {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-full);
+  background: rgb(11 12 14 / 0.7);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.on svg {
+  color: var(--ok);
+}
+
+.names {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+/* "Continue on a TV": one chip per online TV. */
+.continue {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.continue > span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.continue > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.continue button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--surface-3);
+  color: var(--text);
+  font: 600 14px var(--font-body);
+  cursor: pointer;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--ok);
+}
+
+.scrub {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* A thin 6px bar, amber up to the position; the whole 24px height is the touch target. */
+.range {
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent) var(--p), #26292f var(--p));
+}
+
+.range::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent) var(--p), #26292f var(--p));
+}
+
+.range::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text);
+  -webkit-appearance: none;
+}
+
+.range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+.times {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+
+.skip,
+.play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.skip {
+  width: 60px;
+  height: 60px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.play {
+  width: 84px;
+  height: 84px;
+  background: var(--text);
+  color: var(--ink);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: 600 15px var(--font-body);
+  cursor: pointer;
+}
+
+.action:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.action[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--ink);
+}
+
+button:focus-visible {
+  box-shadow: 0 0 0 2px var(--ink), 0 0 0 5px var(--text);
+}
