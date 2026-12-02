@@ -4,7 +4,7 @@
 
 # couch potato
 
-My monitor, turned into a TV: films, series and my lists in one ad-free app, run from my phone, a controller or a TV remote.
+A lean-back home screen for films and series: my lists, where I left off and one tap to play, run from my phone, a controller or a TV remote.
 
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-F38020?logo=cloudflareworkers&logoColor=white)
 ![D1](https://img.shields.io/badge/D1-F38020?logo=cloudflare&logoColor=white)
@@ -18,13 +18,24 @@ My monitor, turned into a TV: films, series and my lists in one ad-free app, run
 
 ## Why I built it
 
-I watch a lot of movies and series, and they were spread across **too many apps, each with its own ads and subscription**. I wanted **one app, with no ads, that's free**, and that **knows my lists**: what I want to watch, what I've watched and what I loved. I also live in a **small studio with one monitor that doubles as my TV**, so watching meant getting up from the couch to reach for the mouse. couch potato turns that monitor into a **TV I drive with a controller**, makes my **phone the remote** for searching and playback, and **remembers where I left off**, so I never have to leave the couch.
+I watch a lot of movies and series, and they were spread across **too many apps, each with its own ads and subscription**. I wanted **one app, with no ads, that's free**, and that **knows my lists**: what I want to watch, what I've watched and what I loved. And I wanted to watch from the couch: the screen is **driven with a controller or a remote**, my **phone is the remote** for searching and playback, and the app **remembers where I left off**.
+
+## Features
+
+- **TV home screen**: continue watching, trending, and my lists, built for reading from across the room.
+- **Lists**: to watch, watched and favourites, per account.
+- **Progress**: every film and episode resumes where I stopped; a series opens on the episode I'm on.
+- **Phone as remote**: search, browse and cast to a TV, with play, pause, seek, next episode and switch player.
+- **Watch anywhere**: play on the phone itself, and move playback between the phone and a TV without losing the position.
+- **Controllers and remotes**: d-pad navigation, gamepads, and a Bluetooth TV remote in the desktop app.
+- **Accounts**: invite-only, one phone and any number of TVs each, paired with a QR code.
+- **Self-hosted player**: my own films stream from my home server ([`embed-service/`](embed-service/README.md)).
 
 ## How it works
 
-![Architecture: TV and phone talk to one Cloudflare Worker, which serves the UI, talks to D1, relays TV and phone messages through a Durable Object, and proxies TMDB. Video plays in an embedded player loaded by the TV.](docs/architecture.svg)
+![Architecture: TV and phone talk to one Cloudflare Worker, which serves the UI, talks to D1, relays TV and phone messages through a Durable Object, and proxies TMDB. Video plays in the self-hosted player, loaded by the TV from the home server.](docs/architecture.svg)
 
-Everything runs on Cloudflare, within the free tier: one Worker, one D1 database and one Durable Object.
+The app runs on Cloudflare, within the free tier: one Worker, one D1 database and one Durable Object. Video comes from the self-hosted player on my home server, reached over Tailscale.
 
 ### The Worker <img src="https://cdn.simpleicons.org/cloudflareworkers/F38020" height="16" alt="">
 
@@ -33,8 +44,9 @@ A single [Hono](https://hono.dev) app handles every request, in this order:
 1. **Accounts.** Every request resolves a session cookie to a user and a role: their **phone** (signed in with name and password at `/login`) or their **TV** (paired at `/pair`). Signed out, phones go to `/login`, everything else to `/pair`, and the API and WebSocket answer `401`. Account endpoints (`/api/me`, pairing, unpair, password, invites) live in `server/auth/`.
 2. **`/ws`.** WebSocket upgrades go to the user's own relay Durable Object, with the role from the session (same-origin only).
 3. **`/api/collection`.** The user's lists: read, add, mark watched, favourite.
-4. **`/api/*`.** The TMDB proxy (search, trending, titles, seasons) and the user's watch progress. The TMDB key never leaves the server.
-5. **Everything else.** Static assets: the React app and its icons.
+4. **`/play/movie/:id`.** Signs a short-lived link to the self-hosted player and redirects there, so the player's address and key never reach the browser bundle.
+5. **`/api/*`.** The TMDB proxy (search, trending, titles, seasons) and the user's watch progress. The TMDB key never leaves the server.
+6. **Everything else.** Static assets: the React app and its icons.
 
 The handler has no Cloudflare imports, so the whole server runs under `bun test` with in-memory fakes for D1, the assets binding and the relay.
 
@@ -78,9 +90,16 @@ One React 19 app serves both screens:
 
 - **TV** (`/`): spatial navigation over real DOM focus, a Gamepad API loop for controllers, and focus following the mouse, so there is only ever one highlight.
 - **Phone** (`/remote`): its own layout and tabs (Home, Lists, Explore). Play starts on the phone itself, or on the TV picked with the Cast chip; moving between them keeps the position. A mini player above the tabs opens the phone player, or the remote while casting. A phone opening the home page is sent here, and a home-screen shortcut opens it directly.
-- **Desktop app** (`desktop/`, Tauri): the TV screen in its own window on Windows, and my monitor's TV mode. It starts hidden at sign-in. The Bluetooth TV remote's **Home** brings it up full screen over everything and hides it again; Back on the home screen also returns to the desktop and pauses whatever was playing. Windows ignores the remote's d-pad, OK and Back (they are consumer-page HID codes), so the app reads them from the remote and types arrows, Enter and Escape (`desktop/src/remote.rs`). A mouse still works alongside.
+- **Desktop app** (`desktop/`, Tauri): the TV screen in its own window on Windows. It starts hidden at sign-in. The Bluetooth TV remote's **Home** brings it up full screen over everything and hides it again; Back on the home screen also returns to the desktop and pauses whatever was playing. Windows ignores the remote's d-pad, OK and Back (they are consumer-page HID codes), so the app reads them from the remote and types arrows, Enter and Escape (`desktop/src/remote.rs`). A mouse still works alongside.
 
-Data comes through TanStack Query. The player wraps the embed iframe, reads its progress events and saves progress back to the Worker.
+Data comes through TanStack Query.
+
+### The player <img src="https://cdn.simpleicons.org/docker/2496ED" height="16" alt="">
+
+The player screen wraps an iframe and talks to it with `postMessage`: our own dock (seek, play/pause, volume, full screen) sends commands in, the player's events come back out and are saved as progress.
+
+- **Self-hosted** ([`embed-service/`](embed-service/README.md)): a small Hono service in Docker on my home server. It indexes a folder of films by TMDB id and streams them as they are (HTTP Range, no transcoding), behind signed, expiring links, and only the app may frame it.
+- **Local players**: more players can be added as `ui/player/*.local.ts` (gitignored; see `personal.local.example.ts`). The build loads them in front of the self-hosted one; a player can be the default, or name another to fall back to when it stays silent.
 
 ## Run it locally
 
@@ -113,10 +132,12 @@ npx wrangler secret put EMBED_SECRET
 bun run deploy
 ```
 
-Then I sign in on my phone, open the Worker's URL on the monitor and scan its pairing code. Lists and progress from before accounts belong to my account (user 1).
+Deploys run from my machine, not on push: the build includes the local players, which aren't in the repo.
+
+Then I sign in on my phone, open the Worker's URL on the TV and scan its pairing code. Lists and progress from before accounts belong to my account (user 1).
 
 ## Notes
 
 - Built for me and a few friends: accounts are by invite only, and only I can invite.
-- Video plays in the self-hosted player, [`embed-service/`](embed-service/README.md), which serves films from a folder; without `EMBED_BASE` and `EMBED_SECRET` set it says it isn't set up. More players can be added locally as `ui/player/*.local.ts` (gitignored; see `personal.local.example.ts`), and the build puts them before it.
+- Without `EMBED_BASE` and `EMBED_SECRET` set, the self-hosted player says it isn't set up.
 - Film and series data comes from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.
