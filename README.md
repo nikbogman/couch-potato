@@ -4,7 +4,7 @@
 
 # couch potato
 
-A lean-back home screen for films and series: my lists, where I left off and one tap to play, run from my phone, a controller or a TV remote.
+Track the films and series I watch, and watch from the couch, with my phone, a controller or a TV remote as the remote.
 
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-F38020?logo=cloudflareworkers&logoColor=white)
 ![D1](https://img.shields.io/badge/D1-F38020?logo=cloudflare&logoColor=white)
@@ -18,7 +18,7 @@ A lean-back home screen for films and series: my lists, where I left off and one
 
 ## Why I built it
 
-I watch a lot of movies and series, and they were spread across **too many apps, each with its own ads and subscription**. I wanted **one app, with no ads, that's free**, and that **knows my lists**: what I want to watch, what I've watched and what I loved. And I wanted to watch from the couch: the screen is **driven with a controller or a remote**, my **phone is the remote** for searching and playback, and the app **remembers where I left off**.
+I watch a lot of movies and series, and they were spread across **too many apps, each with its own ads and subscription**. I wanted **one app, with no ads, that's free** (unlike Letterboxd's free tier), and that **knows my lists**: what I want to watch, what I've watched and what I loved. And I wanted to watch from the couch: the screen is **driven with a controller or a remote**, my **phone is the remote** for searching and playback, and the app **remembers where I left off**.
 
 ## Features
 
