@@ -11,10 +11,10 @@ const JUMPS: Record<string, Jump> = { Home: "home", End: "end", PageUp: "pageUp"
 export const WEBOS_BACK = 461;
 
 type DesktopWindow = { setFullscreen(on: boolean): Promise<void>; hide(): Promise<void> };
-/** The couch potato desktop app's window (Tauri), or undefined in a browser. */
+/** couch potato's window in telly (my Tauri launcher, github.com/nikbogman/telly), or undefined in a browser. */
 const desktopWindow = (globalThis as { __TAURI__?: { window: { getCurrentWindow(): DesktopWindow } } }).__TAURI__?.window.getCurrentWindow();
 
-/** Back to the desktop, as the remote's Home does: a playing video hears `couch-hide` and pauses. Nothing in a browser. */
+/** Back to telly's launcher, as the remote's Home does: a playing video hears `couch-hide` and pauses. Nothing in a browser. */
 function leaveForDesktop() {
   if (!desktopWindow) return;
   dispatchEvent(new Event("couch-hide"));
@@ -44,7 +44,7 @@ export function Navigation() {
 
   useEffect(() => (off ? undefined : startPad()), [off]);
 
-  // On the home screen (with nothing open: an open dialog closes first, before this) the desktop app goes back to the desktop.
+  // On the home screen (with nothing open: an open dialog closes first, before this) telly goes back to its launcher.
   const back = useEffectEvent(() => (pathname !== "/" ? (history.state?.idx > 0 ? navigate(-1) : navigate("/")) : leaveForDesktop()));
 
   useEffect(() => {

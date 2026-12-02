@@ -27,7 +27,7 @@ I watch a lot of movies and series, and they were spread across **too many apps,
 - **Progress**: every film and episode resumes where I stopped; a series opens on the episode I'm on.
 - **Phone as remote**: search, browse and cast to a TV, with play, pause, seek, next episode and switch player.
 - **Watch anywhere**: play on the phone itself, and move playback between the phone and a TV without losing the position.
-- **Controllers and remotes**: d-pad navigation, gamepads, and a Bluetooth TV remote in the desktop app.
+- **Controllers and remotes**: d-pad navigation, gamepads and TV remotes; on Windows, a Bluetooth TV remote through [telly](https://github.com/nikbogman/telly).
 - **Accounts**: invite-only, one phone and any number of TVs each, paired with a QR code.
 - **Self-hosted player**: my own films stream from my home server ([`embed-service/`](embed-service/README.md)).
 
@@ -90,7 +90,7 @@ One React 19 app serves both screens:
 
 - **TV** (`/`): spatial navigation over real DOM focus, a Gamepad API loop for controllers, and focus following the mouse, so there is only ever one highlight.
 - **Phone** (`/remote`): its own layout and tabs (Home, Lists, Explore). Play starts on the phone itself, or on the TV picked with the Cast chip; moving between them keeps the position. A mini player above the tabs opens the phone player, or the remote while casting. A phone opening the home page is sent here, and a home-screen shortcut opens it directly.
-- **Desktop app** (`desktop/`, Tauri): the TV screen in its own window on Windows. It starts hidden at sign-in. The Bluetooth TV remote's **Home** brings it up full screen over everything and hides it again; Back on the home screen also returns to the desktop and pauses whatever was playing. Windows ignores the remote's d-pad, OK and Back (they are consumer-page HID codes), so the app reads them from the remote and types arrows, Enter and Escape (`desktop/src/remote.rs`). A mouse still works alongside.
+- **[telly](https://github.com/nikbogman/telly)**, my Windows launcher (Tauri), opens the TV screen in its own window, reads the Bluetooth TV remote that Windows ignores, and sends the app back to the launcher on Back from home. The page talks to it only when Tauri is present; in a browser those hooks do nothing.
 
 Data comes through TanStack Query.
 

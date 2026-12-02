@@ -46,7 +46,7 @@ const REMOTE_MANIFEST = {
   ],
 };
 
-/** Phones sign in with a password; everything else (TVs, the desktop app, laptops) pairs. webOS says "SmartTV", not "Mobi". */
+/** Phones sign in with a password; everything else (TVs, telly, laptops) pairs. webOS says "SmartTV", not "Mobi". */
 const isPhone = (ua: string | undefined) => /Mobi|iPhone/i.test(ua ?? "");
 const isRemotePath = (path: string) => path === "/remote" || path.startsWith("/remote/");
 

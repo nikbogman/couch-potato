@@ -27,7 +27,7 @@ export function phoneToast(cmd: RemoteCommand, playingAfter: boolean): string | 
   return null;
 }
 
-/** The couch potato desktop app (Tauri injects `__TAURI__`). Its window already covers the screen, so full screen there only hides the dock. */
+/** Inside telly (Tauri injects `__TAURI__`). Its window already covers the screen, so full screen there only hides the dock. */
 const desktop = "__TAURI__" in globalThis;
 
 const STARTUP_MS = 15_000; // how long after a load the player gets its one "is it really playing?" check
@@ -89,7 +89,7 @@ function PlayerScreen({ id, season, episode }: { id: string; season?: number; ep
   });
   const episodeName = episodes?.find((e) => e.episode === episode)?.name;
   const phone = usePhoneConnected();
-  // Full screen: in a browser the page's real fullscreen, read back from the browser; in the desktop app just our state. The dock hides only then.
+  // Full screen: in a browser the page's real fullscreen, read back from the browser; in telly just our state. The dock hides only then.
   const [full, setFull] = useState(() => !!document.fullscreenElement);
   useEffect(() => {
     if (desktop) return;
@@ -315,7 +315,7 @@ function PlayerScreen({ id, season, episode }: { id: string; season?: number; ep
   });
   const release = useEffectEvent(() => void leave().then(() => navigate("/", { replace: true })));
   useEffect(() => tvBridge.attach({ run: (cmd) => fromPhone(cmd), sync, release: () => release() }), []);
-  // Leaving the app (the desktop app's Home hides its window and says so; a TV's Home hides the page) pauses the video.
+  // Leaving the app (telly hides couch potato's window and says so; a TV's Home hides the page) pauses the video.
   const pauseOnHide = useEffectEvent(() => run({ cmd: "pause" }));
   useEffect(() => {
     const pause = () => pauseOnHide();
