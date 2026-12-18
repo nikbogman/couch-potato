@@ -50,14 +50,27 @@ export function useEntry(mediaType: MediaType, id: number | string) {
   return useQuery({ queryKey: [...KEY, "entry", mediaType, String(id)], queryFn: () => fetchEntry(mediaType, id) });
 }
 
-/** One mutation for all three toggles; every list refetches afterwards. */
+/** Which list each listed title is in, keyed "movie-603" (Favourites over Watched over To watch). One small fetch shared by every card. */
+export function useMarks() {
+  return useQuery({
+    queryKey: [...KEY, "marks"],
+    queryFn: async () => {
+      const res = await fetch("/api/collection/marks");
+      if (!res.ok) throw new Error("Couldn't load your lists");
+      return (await res.json()) as Record<string, List>;
+    },
+    staleTime: 60_000,
+  });
+}
+
+/** One mutation for all three toggles; every list (and the card outlines) refetches afterwards. */
 export function useChangeEntry(mediaType: MediaType, id: number | string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (change: Change) => changeEntry(mediaType, id, change),
     onSuccess: (entry) => {
       qc.setQueryData([...KEY, "entry", mediaType, String(id)], entry);
-      return qc.invalidateQueries({ queryKey: [...KEY, "list"] });
+      return Promise.all([qc.invalidateQueries({ queryKey: [...KEY, "list"] }), qc.invalidateQueries({ queryKey: [...KEY, "marks"] })]);
     },
   });
 }

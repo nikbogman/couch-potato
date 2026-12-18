@@ -92,6 +92,15 @@ export function createCollection(db: D1Like, userId: number, lookup: (k: Key) =>
       return current ? update(k, next) : create(k, next);
     },
 
+    /** Every listed title's list, keyed "movie-603": Favourites over Watched over To watch. Cards colour their outline from it. */
+    async marks(): Promise<Record<string, List>> {
+      const { results } = await db
+        .prepare(`select media_type, tmdb_id, status, favourite from collection where user_id = ?1`)
+        .bind(userId)
+        .all<Pick<Row, "media_type" | "tmdb_id" | "status" | "favourite">>();
+      return Object.fromEntries(results.map((r) => [`${r.media_type}-${r.tmdb_id}`, r.favourite ? "favourites" : r.status]));
+    },
+
     /**
      * Newest first unless oldestFirst. To watch sorts by when it was added, Watched and Favourites by when it was watched.
      * `total` counts the whole list, `matching` only titles containing `title`.

@@ -2,6 +2,9 @@ import { Link } from "react-router";
 import { backdropUrl, posterUrl, type SearchResult } from "../lib/api";
 import { timeLeft } from "../lib/format";
 import { useBase } from "../remote/RemoteContext";
+import { useMarks } from "../lib/collection";
+import { listColor } from "./ListBadge";
+import type { CSSProperties } from "react";
 import styles from "./Card.module.css";
 
 type Resume = { position: number; duration: number; backdropPath: string | null; season?: number; episode?: number };
@@ -30,6 +33,8 @@ export function Card({
   onRemove?: () => void;
 }) {
   const base = useBase();
+  // In one of your lists: the poster is outlined in that list's colour (amber To watch, green Watched, pink Favourites).
+  const mark = useMarks().data?.[`${r.mediaType}-${r.id}`];
   const image = progress ? progress.backdropPath && backdropUrl(progress.backdropPath, "w780") : r.posterPath && posterUrl(r.posterPath);
   return (
     <div className={styles.wrap}>
@@ -39,7 +44,11 @@ export function Card({
         aria-keyshortcuts={onRemove ? "Delete" : undefined}
         onKeyDown={onRemove && ((e) => e.key === "Delete" && (e.preventDefault(), onRemove()))}
       >
-        <div className={`${styles.poster} ${progress ? styles.landscape : ""}`}>
+        <div
+          className={`${styles.poster} ${progress ? styles.landscape : ""}`}
+          data-list={mark}
+          style={mark ? ({ "--mark": listColor(mark) } as CSSProperties) : undefined}
+        >
           {image ? <img src={image} alt="" width={progress ? 780 : 342} height={progress ? 439 : 513} loading="lazy" /> : <span className={styles.fallback}>{r.title}</span>}
           {badge && <span className={styles.badge}>{r.mediaType === "movie" ? "Movie" : "Series"}</span>}
           {progress && <span className={styles.over}>{r.title}</span>}

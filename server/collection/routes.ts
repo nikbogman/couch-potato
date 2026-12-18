@@ -57,6 +57,7 @@ export function collectionRoutes(db: D1Like, userId: number, tmdb: Tmdb, now?: (
       }
       return c.json(await collection.list(list as List, { title: title.trim(), oldestFirst: order === "oldest", offset: start }));
     })
+    .get("/marks", async (c) => c.json(await collection.marks()))
     .get("/:mediaType/:id", async (c) => {
       const k = key(c.req.param("mediaType"), c.req.param("id"));
       return k ? c.json(await collection.entry(k)) : notFound();

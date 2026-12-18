@@ -81,6 +81,15 @@ test.each(rules)("after %j, setting %j gives %j", async (setup, change, expected
   expect(await a.entry("movie/3")).toMatchObject(expected);
 });
 
+test("marks: each listed title's list, Favourites winning over Watched", async () => {
+  const a = await app();
+  expect(await (await a.call("/api/collection/marks")).json()).toEqual({});
+  await a.set("movie/3", TO_WATCH);
+  await a.set("movie/4", FAVOURITE);
+  await a.set("tv/3", WATCHED);
+  expect(await (await a.call("/api/collection/marks")).json()).toEqual({ "movie-3": "to_watch", "movie-4": "favourites", "tv-3": "watched" });
+});
+
 test("watchedAt is set exactly when Watched", async () => {
   const a = await app();
   await a.set("movie/3", TO_WATCH);
