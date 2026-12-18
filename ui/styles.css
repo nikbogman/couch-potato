@@ -188,3 +188,8 @@ html:has(.remote) {
   opacity: 0;
   pointer-events: none;
 }
+
+/* A modal (the Watch on sheet, confirmations) holds the page still: on a phone, swiping it otherwise scrolled the page behind. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
