@@ -12,39 +12,47 @@
   letter-spacing: -0.02em;
 }
 
-/* Pinned under the header once the squares have scrolled away, so the lists can be switched from anywhere down the page.
-   Zero height: it takes no room, so showing it never moves the content. */
+/* The squares turning into a bar of pills as they scroll up under the top (Lists.tsx sets --p 0..1, the square's height
+   --sq and the squares' column --x/--w). Zero height in the page, so it never moves the content. */
 .pinned {
-  position: sticky;
-  top: calc(var(--header-h) + env(safe-area-inset-top));
-  z-index: 4;
+  --pill-h: 38px; /* the pill's own height: 8px padding, a 22px icon */
+  --pad: 8px; /* room above and below the pills */
+  --pin-top: calc(var(--header-h) + env(safe-area-inset-top));
   height: 0;
 }
 
-/* The phone's Lists is a tab root: no pinned header above it, so the pills pin to the very top (under the 56px a header
-   would take, rows showed scrolling past above them). */
+/* The phone's Lists is a tab root: nothing pinned above it, so the pills pin to the very top. */
 :global(.remote) .pinned {
-  top: env(safe-area-inset-top);
+  --pin-top: env(safe-area-inset-top);
 }
 
 .pills {
+  position: fixed;
+  top: var(--pin-top);
+  left: var(--x, 0);
+  z-index: 4;
+  isolation: isolate;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
   gap: 8px;
-  margin: 0 calc(-1 * var(--safe-x));
-  padding: 8px var(--safe-x);
-  background: var(--ink);
-  opacity: 0;
-  transform: translateY(-8px);
-  visibility: hidden;
-  transition: opacity 160ms ease-out, transform 160ms ease-out, visibility 0s 160ms;
+  width: var(--w, 100%);
+  padding: calc(var(--pad) * var(--p, 0)) 0 var(--pad);
 }
 
-.pinned[data-shown] .pills {
-  opacity: 1;
-  transform: none;
-  visibility: visible;
-  transition: opacity 160ms ease-out, transform 160ms ease-out;
+/* The bar's ground runs the full width and fades in as the pills form. */
+.pills::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(-1 * var(--safe-x));
+  z-index: -1;
+  background: var(--ink);
+  opacity: var(--p, 0);
+}
+
+.pinned:not([data-shown]) .pills,
+.counters[data-hidden] {
+  visibility: hidden;
 }
 
 /* Focus moved by the pad stays clear of the header and the pinned counters. */
@@ -247,44 +255,97 @@
 }
 
 /* A counter as a pill: icon, number and label in a line. */
+/* A counter as a pill, shrinking out of its square: tall as the square at --p 0, pill-height at 1, rounding as it goes.
+   Its parts are placed from the bottom-left, so they ride the bottom edge up as the box shrinks. Sizes: phone here, TV below. */
 .counter.pill {
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 8px;
+  --pad-sq: 12px; /* the square's padding */
+  --icon: 22px;
+  --num: 34px; /* the square's number */
+  --num-scale: 0.53; /* the pill's number, 18px, over the square's */
+  --what-h: 15px; /* the label's line */
+  --px: 10px; /* the pill's side padding */
+  --gap: 8px;
+  position: relative;
+  overflow: hidden;
   aspect-ratio: auto;
-  padding: 8px 10px;
-  border-radius: var(--radius-full);
+  height: calc(var(--sq, var(--pill-h)) + (var(--pill-h) - var(--sq, var(--pill-h))) * var(--p, 1));
+  padding: 0;
+  border-radius: calc(18px + 20px * var(--p, 1));
 }
 
-.pill .figure {
-  flex-direction: row;
-  align-items: baseline;
-  gap: 5px;
+.mIcon,
+.mNumber,
+.mWhat,
+.pillRow {
+  position: absolute;
+}
+
+.mIcon {
+  top: calc(var(--pad-sq) * (1 - var(--p, 1)) + (var(--pill-h) - var(--icon)) / 2 * var(--p, 1));
+  left: calc(var(--pad-sq) * (1 - var(--p, 1)) + var(--px) * var(--p, 1));
+  display: flex;
+}
+
+.mNumber {
+  left: calc(var(--pad-sq) * (1 - var(--p, 1)) + (var(--px) + var(--icon) + var(--gap)) * var(--p, 1));
+  bottom: calc((var(--pad-sq) + var(--what-h)) * (1 - var(--p, 1)) + (var(--pill-h) - var(--num) * var(--num-scale)) / 2 * var(--p, 1));
+  transform: scale(calc(1 - (1 - var(--num-scale)) * var(--p, 1)));
+  transform-origin: 0 100%;
+}
+
+.mWhat {
+  left: var(--pad-sq);
+  bottom: var(--pad-sq);
+  opacity: calc(1 - 2 * var(--p, 1));
+}
+
+/* The pill's own line, only for its label: the icon and number in it are invisible stand-ins the moving ones land on. */
+.pillRow {
+  left: var(--px);
+  right: var(--px);
+  bottom: calc((var(--pill-h) - var(--icon)) / 2);
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  height: var(--icon);
   min-width: 0;
 }
 
-.pill .number {
-  font-size: 18px;
+.slotIcon {
+  flex: none;
+  width: var(--icon);
 }
 
-.pill .what {
+.counter.pill .slotNumber {
+  visibility: hidden;
+  font-size: calc(var(--num) * var(--num-scale));
+}
+
+.pillRow .what {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  margin-left: -3px; /* the number's own gap, 5px, as before */
+  opacity: calc(2 * var(--p, 1) - 1);
+}
+
+.tv .pinned {
+  --pill-h: 64px; /* 14px padding, a 36px icon */
+  --pad: var(--space-4);
 }
 
 .tv .pills {
   grid-template-columns: repeat(3, 220px);
   gap: var(--space-5);
-  padding-block: var(--space-4);
 }
 
 .tv .counter.pill {
-  gap: 14px;
-  padding: 14px 24px;
-}
-
-.tv .pill .number {
-  font-size: 36px;
+  --pad-sq: 22px;
+  --icon: 36px;
+  --num: 64px;
+  --num-scale: 0.5625; /* 36px */
+  --what-h: 24px;
+  --px: 24px;
+  --gap: 14px;
+  border-radius: calc(28px + 40px * var(--p, 1));
 }

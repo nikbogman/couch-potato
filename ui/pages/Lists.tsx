@@ -56,6 +56,8 @@ export function ListRow({ list, hideEmpty = false }: { list: List; hideEmpty?: b
 /** One counter square: the list's icon and its size. The selected one fills with the list's colour. */
 function Counter({ list, selected, onSelect, big, pill }: { list: List; selected: boolean; onSelect: () => void; big: boolean; pill?: boolean }) {
   const total = useList(list).data?.pages[0]?.total;
+  const icon = <ListIcon list={list} size={big ? 36 : 22} color={selected ? "var(--ink)" : listColor(list)} mark={selected ? listColor(list) : undefined} />;
+  const number = total ?? "–";
   return (
     <button
       type="button"
@@ -66,13 +68,42 @@ function Counter({ list, selected, onSelect, big, pill }: { list: List; selected
       style={{ "--c": listColor(list) } as CSSProperties}
       onClick={onSelect}
     >
-      <ListIcon list={list} size={big ? 36 : 22} color={selected ? "var(--ink)" : listColor(list)} mark={selected ? listColor(list) : undefined} />
-      <span className={styles.figure}>
-        <span className={styles.number}>{total ?? "–"}</span>
-        <span className={styles.what}>{COUNTED[list]}</span>
-      </span>
+      {pill ? (
+        // The icon and number slide and shrink from where the square has them to where the pill does; only the label swaps
+        // (the square's under the number fades out, the pill's beside it fades in). The row is the pill's layout, measured
+        // by an invisible number so the label lands right after it.
+        <>
+          <span className={styles.mIcon}>{icon}</span>
+          <span className={`${styles.number} ${styles.mNumber}`}>{number}</span>
+          <span className={`${styles.what} ${styles.mWhat}`} aria-hidden="true">
+            {COUNTED[list]}
+          </span>
+          <span className={styles.pillRow} aria-hidden="true">
+            <span className={styles.slotIcon} />
+            <span className={`${styles.number} ${styles.slotNumber}`}>{number}</span>
+            <span className={styles.what}>{COUNTED[list]}</span>
+          </span>
+        </>
+      ) : (
+        <>
+          {icon}
+          <span className={styles.figure}>
+            <span className={styles.number}>{number}</span>
+            <span className={styles.what}>{COUNTED[list]}</span>
+          </span>
+        </>
+      )}
     </button>
   );
+}
+
+/**
+ * How far the squares have turned into pills, 0 to 1, once they are `under` px past the pin line. Chosen so the shrinking
+ * pill's bottom stays on its square's bottom: it is pinned `pad * p` below the line and `square + (pill - square) * p` tall.
+ */
+export function morphProgress(under: number, square: number, pill: number, pad: number): number {
+  const range = square - pill - pad;
+  return range > 0 ? Math.min(1, Math.max(0, under / range)) : under > 0 ? 1 : 0;
 }
 
 /** One list at a time under three counter squares (designs: Lists · 4): rows on the phone, a poster grid on the TV. */
@@ -97,17 +128,39 @@ export function Lists() {
     return () => io.disconnect();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage, items.length]);
 
-  // Once the counter squares have scrolled away under the header, a pinned bar of pills takes over. It takes no room in the
-  // page, so showing it moves nothing (a shrinking bar moved the content, scroll anchoring moved it back: a stutter).
+  // As the counter squares scroll up under the top, they turn into a bar of pills: each pill is pinned at the top and its
+  // bottom follows its square's, so it shrinks out of the square until it is pill-sized (p 0 -> 1). Driven by the scroll
+  // position, not a timer. The pills take no room in the page, so nothing moves (a shrinking bar made scroll anchoring stutter).
   const squares = useRef<HTMLDivElement>(null);
   const pinned = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
-    if (!squares.current || !pinned.current) return;
-    const top = parseFloat(getComputedStyle(pinned.current).top) || 0;
-    const io = new IntersectionObserver(([e]) => e && setStuck(!e.isIntersecting && e.boundingClientRect.top < top), { rootMargin: `-${top}px 0px 0px 0px` });
-    io.observe(squares.current);
-    return () => io.disconnect();
+    let frame = 0;
+    const place = () => {
+      frame = 0;
+      const sq = squares.current, pin = pinned.current;
+      const bar = pin?.firstElementChild;
+      if (!sq || !pin || !(bar instanceof HTMLElement)) return;
+      const r = sq.getBoundingClientRect();
+      const css = getComputedStyle(pin);
+      const top = parseFloat(getComputedStyle(bar).top) || 0;
+      const p = morphProgress(top - r.top, r.height, parseFloat(css.getPropertyValue("--pill-h")), parseFloat(css.getPropertyValue("--pad")));
+      pin.style.setProperty("--p", String(p));
+      pin.style.setProperty("--sq", `${r.height}px`);
+      pin.style.setProperty("--x", `${r.left}px`);
+      pin.style.setProperty("--w", `${r.width}px`);
+      setStuck(p > 0);
+    };
+    const schedule = () => void (frame ||= requestAnimationFrame(place));
+    place();
+    // The phone scrolls inside its shell, the TV the window: a capturing listener hears both.
+    addEventListener("scroll", schedule, { capture: true, passive: true });
+    addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("scroll", schedule, { capture: true });
+      removeEventListener("resize", schedule);
+    };
   }, []);
   const counters = (pill: boolean) =>
     LISTS.map((l) => <Counter key={l} list={l} selected={l === list} big={!remote} pill={pill} onSelect={() => setParams(l === "to_watch" ? {} : { list: l }, { replace: true })} />);
@@ -115,7 +168,7 @@ export function Lists() {
   return (
     <div className={`${styles.page} ${remote ? "" : styles.tv}`}>
       <h1 className={styles.h1}>My lists</h1>
-      <div ref={squares} className={styles.counters} role="tablist" aria-label="List" inert={stuck}>
+      <div ref={squares} className={styles.counters} role="tablist" aria-label="List" inert={stuck} data-hidden={stuck || undefined}>
         {counters(false)}
       </div>
       <section role="tabpanel" aria-label={LIST_LABELS[list]}>
