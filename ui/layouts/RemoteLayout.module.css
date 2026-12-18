@@ -1,5 +1,10 @@
 .shell {
-  padding-bottom: calc(168px + env(safe-area-inset-bottom)); /* room for the Now playing bar and the tab bar */
+  padding-bottom: calc(72px + env(safe-area-inset-bottom)); /* room for the tab bar */
+}
+
+/* Room for the Now playing bar too, only while it shows: reserved always, a page that fits still scrolled past the tab bar. */
+.shell:has([data-now-playing]) {
+  padding-bottom: calc(168px + env(safe-area-inset-bottom));
 }
 
 /* Pinned and translucent, so the wordmark, Back and TV status stay in reach while content scrolls under it. */

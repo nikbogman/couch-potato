@@ -24,7 +24,7 @@ export function NowPlayingBar() {
   const where = onPhone ? "On this phone" : `On ${remote.playingTv?.name ?? "TV"}`;
   const name = np.episode ? (np.episodeName ?? np.title) : np.title;
   return (
-    <div className={styles.bar}>
+    <div className={styles.bar} data-now-playing>
       <div className={styles.row}>
         <Link to="/remote/now-playing" className={styles.open} aria-label={`${name}, ${where}. Open`}>
           {np.art ? <img className={styles.art} src={backdropUrl(np.art, "w300")} alt="" /> : <span className={styles.art} aria-hidden="true" />}
