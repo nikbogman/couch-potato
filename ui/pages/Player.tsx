@@ -283,7 +283,7 @@ function PlayerScreen({ id, season, episode }: { id: string; season?: number; ep
     const on = !full;
     send({ action: on ? "enterFullscreen" : "exitFullscreen" });
     if (desktop) setFull(on);
-    else if (on) document.documentElement.requestFullscreen?.().catch(() => setNote("TV browser blocked full screen. Press F or click the video"));
+    else if (on) document.documentElement.requestFullscreen?.().catch(() => setFull(true)); // a pad press isn't a user gesture, so the browser may refuse: hide the dock instead
     if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
   };
   const run = useEffectEvent((cmd: RemoteCommand) => {
@@ -315,15 +315,17 @@ function PlayerScreen({ id, season, episode }: { id: string; season?: number; ep
   });
   const release = useEffectEvent(() => void leave().then(() => navigate("/", { replace: true })));
   useEffect(() => tvBridge.attach({ run: (cmd) => fromPhone(cmd), sync, release: () => release() }), []);
-  // Leaving the app (telly hides couch potato's window and says so; a TV's Home hides the page) pauses the video.
+  // telly hiding couch potato's window (`couch-hide`) closes the player, saving the position, as a cast elsewhere does: a
+  // pause sent before the iframe is ready was lost, and the fallback player then started on its own out of sight.
+  // A TV browser's Home only hides the page, which pauses the video.
   const pauseOnHide = useEffectEvent(() => run({ cmd: "pause" }));
   useEffect(() => {
-    const pause = () => pauseOnHide();
+    const close = () => release();
     const hide = () => document.visibilityState === "hidden" && pauseOnHide();
-    addEventListener("couch-hide", pause);
+    addEventListener("couch-hide", close);
     document.addEventListener("visibilitychange", hide);
     return () => {
-      removeEventListener("couch-hide", pause);
+      removeEventListener("couch-hide", close);
       document.removeEventListener("visibilitychange", hide);
     };
   }, []);

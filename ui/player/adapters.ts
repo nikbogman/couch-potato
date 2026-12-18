@@ -19,8 +19,8 @@ const SELF: PlayerAdapter = {
   command: actionCommand,
 };
 
-/** Every player, in switch order: local ones first. */
-export const PLAYERS: (PlayerAdapter & { label: string })[] = [...LOCAL_PLAYERS, SELF].map((a, i) => ({ ...a, label: a.label ?? String(i + 1) }));
+/** Every player, in switch order. The self-hosted one (server stays up) is only the fallback when a build has no local players. */
+export const PLAYERS: (PlayerAdapter & { label: string })[] = (LOCAL_PLAYERS.length ? LOCAL_PLAYERS : [SELF]).map((a, i) => ({ ...a, label: a.label ?? String(i + 1) }));
 export const PLAYER_IDS: PlayerId[] = PLAYERS.map((a) => a.id);
 /** Where playback starts: the preferred player, else the first. */
 export const DEFAULT_PLAYER: PlayerId = (PLAYERS.find((a) => a.preferred) ?? PLAYERS[0]!).id;
