@@ -29,7 +29,10 @@ export function pickNext(from: Rect, cands: Rect[], d: Dir): number {
     const gap = Math.max(0, sign(d) > 0 ? c0 - f1 : f0 - c1);
     const crossGap = Math.max(0, cc0 - fc1, fc0 - cc1);
     if (horizontal(d) && crossGap > 0) return; // sideways stays in its row: the end of a row is an end, not a jump into the next row
-    const score = gap + 2 * crossGap + 0.5 * Math.abs(mid([cc0, cc1]) - mid([fc0, fc1]));
+    // Up/down line up left edges: the page is left-aligned, so a wide card's centre would point past the button above its start
+    // (from Continue watching, Up landed on the hero's small Watched icon instead of Play).
+    const offset = horizontal(d) ? Math.abs(mid([cc0, cc1]) - mid([fc0, fc1])) : Math.abs(cc0 - fc0);
+    const score = gap + 2 * crossGap + 0.5 * offset;
     if (score < bestScore) [best, bestScore] = [i, score];
   });
   return best;

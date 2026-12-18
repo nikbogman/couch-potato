@@ -35,8 +35,8 @@ export function Home() {
       )}
       {!remote && <UpNextHero />}
       <ContinueRow />
-      <ForYouRow />
       <ListRow list="to_watch" hideEmpty />
+      <ForYouRow />
     </div>
   );
 }

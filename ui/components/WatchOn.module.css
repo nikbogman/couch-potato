@@ -57,6 +57,14 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  /* Many TVs: the sheet scrolls instead of squeezing its rows. */
+  max-height: 85dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sheet > * {
+  flex-shrink: 0;
 }
 
 .sheet::backdrop {
@@ -112,9 +120,25 @@
   background: var(--surface-3);
 }
 
-.device:disabled {
-  opacity: 0.5;
+.off {
   cursor: default;
+}
+
+.off .tile,
+.off .text {
+  opacity: 0.5;
+}
+
+.unpair {
+  flex: none;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface-3);
+  color: var(--list-favourites);
+  font: 600 14px var(--font-body);
+  cursor: pointer;
 }
 
 .tile {

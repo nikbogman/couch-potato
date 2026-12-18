@@ -1,7 +1,8 @@
 // designs: Phone · Watch and cast. Where the phone plays: the Cast chip, the "Watch on" row under Play, and the Watch on sheet.
 import { useEffect, useRef } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router";
-import { seen } from "../lib/account";
+import { seen, unpairTv } from "../lib/account";
 import { useRemote, type Tv } from "../remote/RemoteContext";
 import styles from "./WatchOn.module.css";
 
@@ -99,15 +100,18 @@ export function WatchOnSheet({ onClose }: { onClose: () => void }) {
       {tvs.length > 0 && <span className={styles.label}>Your TVs</span>}
       {tvs.map((t) => {
         const selected = t.id === castTo?.id;
+        const sub = status(t, selected, !!(castTo || phone.np || nowPlaying), playingTv?.id === t.id);
+        // An offline TV can't be picked, but it can be unpaired (a TV that's gone for good never comes online to do it itself).
+        if (!t.online) return <OfflineTv key={t.id} tv={t} sub={sub} />;
         return (
-          <button key={t.id} type="button" className={styles.device} aria-current={selected || undefined} disabled={!t.online} onClick={() => pick(t.id)}>
+          <button key={t.id} type="button" className={styles.device} aria-current={selected || undefined} onClick={() => pick(t.id)}>
             <span className={styles.tile}>
               <TvIcon />
-              <span className={t.online ? `${styles.dot} ${styles.on}` : styles.dot} />
+              <span className={`${styles.dot} ${styles.on}`} />
             </span>
             <span className={styles.text}>
               <span className={styles.name}>{t.name}</span>
-              <span className={selected ? `${styles.sub} ${styles.live}` : styles.sub}>{status(t, selected, !!(castTo || phone.np || nowPlaying), playingTv?.id === t.id)}</span>
+              <span className={selected ? `${styles.sub} ${styles.live}` : styles.sub}>{sub}</span>
             </span>
             {selected && <Check />}
           </button>
@@ -121,5 +125,30 @@ export function WatchOnSheet({ onClose }: { onClose: () => void }) {
         Pair a TV
       </Link>
     </dialog>
+  );
+}
+
+function OfflineTv({ tv, sub }: { tv: Tv; sub: string }) {
+  const queryClient = useQueryClient();
+  const unpair = useMutation({ mutationFn: () => unpairTv(Number(tv.id)), onSuccess: () => queryClient.invalidateQueries({ queryKey: ["me"] }) });
+  return (
+    <div className={`${styles.device} ${styles.off}`}>
+      <span className={styles.tile}>
+        <TvIcon />
+        <span className={styles.dot} />
+      </span>
+      <span className={styles.text}>
+        <span className={styles.name}>{tv.name}</span>
+        <span className={styles.sub}>{unpair.error ? unpair.error.message : sub}</span>
+      </span>
+      <button
+        type="button"
+        className={styles.unpair}
+        disabled={unpair.isPending}
+        onClick={() => confirm(`Unpair ${tv.name}? It signs out and shows a pairing code. Your lists are kept.`) && unpair.mutate()}
+      >
+        Unpair
+      </button>
+    </div>
   );
 }

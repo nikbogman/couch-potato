@@ -87,3 +87,9 @@ test("left/right stop at the end of a row instead of jumping to a card in anothe
   expect(pickNext(row1[1]!, all, "right")).toBe(-1); // row 2 has a card further right, but it is not this row
   expect(pickNext(row2[0]!, all, "left")).toBe(-1);
 });
+
+test("up from a wide card lands on the button lined up with its left edge, not the one over its centre", () => {
+  // Home's hero: Play, the Watched icon, More info; under them a 400px Continue watching card starting where Play does.
+  const hero = [r(96, 576, 167, 72), r(290, 594, 34, 34), r(351, 576, 175, 72)];
+  expect(pickNext(r(96, 736, 400, 272), hero, "up")).toBe(0);
+});
