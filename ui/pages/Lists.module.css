@@ -167,12 +167,13 @@
   object-fit: cover;
 }
 
+/* Outlined in the colour of the list the title is in, like the poster cards elsewhere. */
 .poster::after {
   content: "";
   position: absolute;
-  inset: auto 0 0;
-  height: 4px;
-  background: var(--c);
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--c);
 }
 
 .grow {

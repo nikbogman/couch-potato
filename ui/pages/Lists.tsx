@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useSearchParams } from "react-router";
 import { posterUrl } from "../lib/api";
 import { addedAgo } from "../lib/added";
-import { LIST_LABELS, useList, type List, type ListItem } from "../lib/collection";
+import { LIST_LABELS, useList, useMarks, type List, type ListItem } from "../lib/collection";
 import { Card } from "../components/Card";
 import { ListIcon, listColor } from "../components/ListBadge";
 import { ScrollRow } from "../components/ScrollRow";
@@ -164,10 +164,11 @@ function rowMeta(r: ListItem, list: List) {
 
 /** Poster with the list's colour along its bottom edge, title, one line of meta. The whole row opens the title. */
 function ListRowItem({ r, list }: { r: ListItem; list: List }) {
+  const mark = useMarks().data?.[`${r.mediaType}-${r.id}`] ?? list; // a favourite in Watched shows pink, as its card does
   return (
     <li className={styles.item}>
       <Link to={`/remote/${r.mediaType}/${r.id}`} className={styles.open}>
-        <span className={styles.poster} style={{ "--c": listColor(list) } as CSSProperties}>
+        <span className={styles.poster} style={{ "--c": listColor(mark) } as CSSProperties}>
           {r.posterPath && <img src={posterUrl(r.posterPath)} alt="" width={48} height={72} loading="lazy" />}
         </span>
         <span className={styles.grow}>
