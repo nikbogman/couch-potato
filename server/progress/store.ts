@@ -116,6 +116,20 @@ export function createProgressStore(db: D1Like, userId: number, now: () => numbe
         .bind(userId, tmdbId, season, episode)
         .run();
     },
+    /** Every title in this viewer's progress or collection, once, at its strongest and latest. Reads the collection table too. */
+    async seeds(): Promise<Seed[]> {
+      const { results } = await db
+        .prepare(`select media_type as mediaType, tmdb_id as tmdbId, max(at) as at, max(weight) as weight from (
+            select media_type, tmdb_id, max(updated_at) as at, 1.0 + min(count(*), 10) / 10.0 as weight
+              from progress where user_id = ?1 group by media_type, tmdb_id
+            union all
+            select media_type, tmdb_id, coalesce(watched_at, added_at), case when favourite then 3 when status = 'watched' then 2 else 1 end
+              from collection where user_id = ?1)
+          group by media_type, tmdb_id`)
+        .bind(userId)
+        .all<Seed>();
+      return results;
+    },
     /** Hide from Continue watching, keeping the progress. A series is hidden as a whole. False if there is nothing to hide. */
     async hide(k: ProgressKey): Promise<boolean> {
       const r =
@@ -128,3 +142,6 @@ export function createProgressStore(db: D1Like, userId: number, now: () => numbe
 }
 
 export type ProgressStore = ReturnType<typeof createProgressStore>;
+
+/** A title this viewer watched or kept, for recommendations. `weight`: 3 favourite, 2 watched, 1 to watch; progress 1.1-2 by episodes played. */
+export type Seed = { mediaType: "movie" | "tv"; tmdbId: number; at: number; weight: number };

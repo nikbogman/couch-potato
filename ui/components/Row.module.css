@@ -30,3 +30,16 @@
 :global(.remote) .wide .item {
   flex-basis: 220px;
 }
+
+/* Rows stacked under a title page's hero or episodes. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6) 0 var(--space-9);
+}
+
+:global(.remote) .stack {
+  gap: var(--space-2);
+  padding: var(--space-4) 0 var(--space-5);
+}

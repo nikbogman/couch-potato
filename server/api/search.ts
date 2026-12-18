@@ -12,7 +12,7 @@ export type SearchResult = {
   posterPath: string | null;
 };
 
-function toResult(i: TmdbItem, fallback?: MediaType): SearchResult | null {
+export function toResult(i: TmdbItem, fallback?: MediaType): SearchResult | null {
   const type = i.media_type ?? fallback;
   if (type !== "movie" && type !== "tv") return null;
   const date = type === "movie" ? i.release_date : i.first_air_date;

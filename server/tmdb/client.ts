@@ -25,8 +25,11 @@ export function createTmdb(apiKey: string, fetch: typeof globalThis.fetch = glob
 
   return {
     list: async (path: string, params?: Record<string, string>) => (await get<{ results?: TmdbItem[] }>(path, params)).results ?? [],
-    movie: (id: string | number) => get<TmdbMovie>(`/movie/${id}`),
-    tv: (id: string | number) => get<TmdbTv>(`/tv/${id}`),
+    movie: (id: string | number, params?: Record<string, string>) => get<TmdbMovie>(`/movie/${id}`, params),
+    tv: (id: string | number, params?: Record<string, string>) => get<TmdbTv>(`/tv/${id}`, params),
+    collection: async (id: number) => (await get<{ parts?: TmdbItem[] }>(`/collection/${id}`)).parts ?? [],
+    /** What a person worked on, as crew, in films or shows. */
+    crewCredits: async (personId: number, type: "movie" | "tv") => (await get<{ crew?: TmdbItem[] }>(`/person/${personId}/${type}_credits`)).crew ?? [],
     season: async (id: number, season: number) => (await get<{ episodes?: TmdbEpisode[] }>(`/tv/${id}/season/${season}`)).episodes ?? [],
   };
 }

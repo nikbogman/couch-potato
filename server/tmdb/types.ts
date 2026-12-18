@@ -8,7 +8,13 @@ export type TmdbItem = {
   release_date?: string;
   first_air_date?: string;
   poster_path?: string | null;
+  popularity?: number;
+  /** In a person's credits: what they did on it ("Director", "Creator"). */
+  job?: string;
 };
+
+export type Genre = { id: number; name: string };
+type Appended = { recommendations?: { results?: TmdbItem[] } };
 
 export type TmdbMovie = {
   id: number;
@@ -16,11 +22,13 @@ export type TmdbMovie = {
   release_date?: string;
   runtime?: number | null;
   vote_average?: number;
-  genres?: { name: string }[];
+  genres?: Genre[];
   overview?: string;
   poster_path?: string | null;
   backdrop_path?: string | null;
-};
+  belongs_to_collection?: { id: number; name?: string } | null;
+  credits?: { crew?: { id: number; name?: string; job?: string }[] };
+} & Appended;
 
 export type TmdbTv = {
   id: number;
@@ -30,12 +38,13 @@ export type TmdbTv = {
   status?: string;
   vote_average?: number;
   networks?: { name: string }[];
-  genres?: { name: string }[];
+  genres?: Genre[];
+  created_by?: { id: number; name?: string }[];
   overview?: string;
   poster_path?: string | null;
   backdrop_path?: string | null;
   seasons?: { season_number: number; name?: string; episode_count?: number }[];
-};
+} & Appended;
 
 export type TmdbEpisode = {
   episode_number: number;

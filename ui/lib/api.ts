@@ -22,6 +22,22 @@ export async function fetchTrending(kind: "movie" | "tv"): Promise<SearchResult[
   return ((await res.json()) as { results: SearchResult[] }).results;
 }
 
+export type RelatedRow = { kind: "followUp" | "author" | "genre" | "suggested"; title: string; results: SearchResult[] };
+
+/** A title page's "more like this" rows: its franchise, its director's or creator's other work, its genres, TMDB's suggestions. */
+export async function fetchRelated(kind: "movie" | "tv", id: string | number): Promise<RelatedRow[]> {
+  const res = await fetch(`/api/related/${kind}/${id}`);
+  if (!res.ok) throw new Error("Related failed");
+  return ((await res.json()) as { rows: RelatedRow[] }).rows;
+}
+
+/** Suggestions ranked by what this viewer watched and kept. Empty until there is something to go on. */
+export async function fetchForYou(): Promise<SearchResult[]> {
+  const res = await fetch("/api/for-you");
+  if (!res.ok) throw new Error("Recommendations failed");
+  return ((await res.json()) as { results: SearchResult[] }).results;
+}
+
 export type MovieDetails = {
   id: number;
   title: string;

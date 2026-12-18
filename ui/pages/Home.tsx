@@ -7,6 +7,7 @@ import { ScrollRow } from "../components/ScrollRow";
 import { Status } from "../components/Status";
 import { useRemote, useBase } from "../remote/RemoteContext";
 import { focusAndReveal } from "../navigation/spatial";
+import { ForYouRow } from "../components/Recommendations";
 import { ListRow } from "./Lists";
 import { UpNextHero } from "../components/UpNextHero";
 import { APP_NAME, BrandMark } from "../components/Brand";
@@ -34,6 +35,7 @@ export function Home() {
       )}
       {!remote && <UpNextHero />}
       <ContinueRow />
+      <ForYouRow />
       <ListRow list="to_watch" hideEmpty />
     </div>
   );
