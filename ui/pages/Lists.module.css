@@ -21,6 +21,12 @@
   height: 0;
 }
 
+/* The phone's Lists is a tab root: no pinned header above it, so the pills pin to the very top (under the 56px a header
+   would take, rows showed scrolling past above them). */
+:global(.remote) .pinned {
+  top: env(safe-area-inset-top);
+}
+
 .pills {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
