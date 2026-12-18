@@ -16,7 +16,7 @@ const LISTS: List[] = ["to_watch", "watched", "favourites"];
 const COUNTED: Record<List, string> = { to_watch: "to go", watched: "seen", favourites: "loved" };
 const watchedOn = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
 
-/** A list's first page as a row of poster cards (TV Home's To watch row too), headed "To watch · 23". Empty says so. */
+/** A list's first page as a row of poster cards (Home's To watch row), headed by the list's name. Empty says so. */
 export function ListRow({ list, hideEmpty = false }: { list: List; hideEmpty?: boolean }) {
   const base = useBase();
   const { data, isError, refetch } = useList(list);
@@ -25,10 +25,7 @@ export function ListRow({ list, hideEmpty = false }: { list: List; hideEmpty?: b
   const title = LIST_LABELS[list];
   return (
     <section aria-label={title}>
-      <h2 className={row.heading}>
-        {title}
-        {page ? ` · ${page.total}` : ""}
-      </h2>
+      <h2 className={row.heading}>{title}</h2>
       {isError ? (
         <div className={row.status}>
           <LoadError what={title} retry={() => refetch()} />

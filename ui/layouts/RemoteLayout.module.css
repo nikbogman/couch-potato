@@ -1,10 +1,24 @@
-.shell {
-  padding-bottom: calc(72px + env(safe-area-inset-bottom)); /* room for the tab bar */
+:global(.remote).shell {
+  /* The page scrolls in here, not in the window, so its scrollbar stops at the tab bar (or the Now playing bar) and never
+     runs over it. The bars stay fixed to the screen. */
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: calc(65px + env(safe-area-inset-bottom)); /* the tab bar: 64px and its border */
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-padding-top: 56px; /* the pinned header */
 }
 
-/* Room for the Now playing bar too, only while it shows: reserved always, a page that fits still scrolled past the tab bar. */
-.shell:has([data-now-playing]) {
-  padding-bottom: calc(168px + env(safe-area-inset-bottom));
+:global(.remote).shell:has([data-now-playing]) {
+  bottom: calc(144px + env(safe-area-inset-bottom)); /* the Now playing bar's top: 76px up, about 62px tall */
+}
+
+/* An open sheet holds the page still (the window rule in styles.css no longer reaches it). */
+:global(.remote).shell:has(dialog[open]) {
+  overflow: hidden;
 }
 
 /* Pinned and translucent, so the wordmark, Back and TV status stay in reach while content scrolls under it. */
