@@ -28,6 +28,18 @@ if (phone && location.pathname === "/") history.replaceState(null, "", "/remote"
 history.scrollRestoration = "manual";
 if (location.pathname.startsWith("/remote")) document.querySelector('link[rel="manifest"]')?.setAttribute("href", "/remote.webmanifest");
 
+// The TV screens are drawn 1920 wide. TV browsers often report less (960 or 1280: Android TV at 2×/1.5× density) and can't be
+// zoomed out with a remote. Ask for a 1920-wide viewport, which the browser scales to the screen; a browser that ignores
+// that (innerWidth still short) gets CSS zoom instead. Phones and the remote keep device width.
+if (!phone && !location.pathname.startsWith("/remote") && innerWidth < 1920) {
+  document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=1920");
+  requestAnimationFrame(() => {
+    const fit = () => { document.documentElement.style.zoom = innerWidth < 1920 ? String(innerWidth / 1920) : ""; };
+    fit();
+    addEventListener("resize", fit);
+  });
+}
+
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={queryClient}>
     <BrowserRouter>

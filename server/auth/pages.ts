@@ -133,7 +133,22 @@ const PAIR_CSS = `
   .bar div { height: 100%; border-radius: 3px; background: #f5b544; }
   .status { position: absolute; left: 96px; bottom: 72px; display: flex; align-items: center; gap: 14px; font-size: 22px; color: #c9cbd0; }
   .status::before { content: ""; width: 12px; height: 12px; border-radius: 999px; background: #f5b544; }
-  .phone { position: absolute; right: 96px; bottom: 72px; font-size: 18px; }`;
+  .phone { position: absolute; right: 96px; bottom: 72px; font-size: 18px; }
+  .fit body { position: relative; width: 1920px; height: 1080px; }
+  .fit main { min-height: 1080px; }`;
+
+// The layout is drawn for 1920×1080. TV browsers often report less (960×540 at 2× pixel density, 1280×720), and their pages
+// can't be zoomed out with a remote, so shrink the whole page to fit. zoom (not transform) so focus and hit areas follow.
+const FIT = `<script>
+  (function () {
+    var fit = function () {
+      var z = Math.min(innerWidth / 1920, innerHeight / 1080), html = document.documentElement;
+      html.style.zoom = z < 1 ? z : "";
+      html.classList.toggle("fit", z < 1);
+    };
+    fit(); addEventListener("resize", fit);
+  })();
+</script>`;
 
 export function pairPage({ origin, code, msLeft, replaced }: { origin: string; code: string; msLeft: number; replaced: boolean }) {
   const qr = renderSVG(`${origin}/remote/pair?code=${code}`, { border: 0, blackColor: "#0b0c0e", whiteColor: "#f4f4f5" });
@@ -141,7 +156,8 @@ export function pairPage({ origin, code, msLeft, replaced }: { origin: string; c
   return page(
     `Pair this TV · ${APP_NAME}`,
     PAIR_CSS,
-    `<div class="brand">${mark(67)}<span class="sr-only">${APP_NAME}</span></div>
+    `${FIT}
+<div class="brand">${mark(67)}<span class="sr-only">${APP_NAME}</span></div>
 ${replaced ? `<p class="banner" role="status">Signed out: your account was paired with another TV.</p>` : ""}
 <main>
   <div class="how">
