@@ -8,11 +8,27 @@ export type SearchResult = {
   posterPath: string | null;
 };
 
-export async function searchTitles(q: string): Promise<SearchResult[]> {
+/** An actor, director or writer (server/api/search.ts). department is TMDB's "Acting", "Directing", "Writing"… */
+export type Person = { id: number; name: string; profilePath: string | null; department: string | null };
+
+/** Titles and the people the query names, from one search. */
+export async function search(q: string): Promise<{ results: SearchResult[]; people: Person[] }> {
   const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
   if (!res.ok) throw new Error("Search failed");
-  return ((await res.json()) as { results: SearchResult[] }).results;
+  return (await res.json()) as { results: SearchResult[]; people: Person[] };
 }
+
+export const searchTitles = async (q: string) => (await search(q)).results;
+
+/** A person and the films and series they acted in or made, most popular first. */
+export async function fetchPerson(id: string): Promise<Person & { results: SearchResult[] }> {
+  const res = await fetch(`/api/person/${encodeURIComponent(id)}`);
+  if (!res.ok) throw new Error(res.status === 404 ? "Not found" : "Person failed");
+  return (await res.json()) as Person & { results: SearchResult[] };
+}
+
+/** A person's photo, square-ish: TMDB's w185 profile. */
+export const profileUrl = (path: string) => `https://image.tmdb.org/t/p/w185${path}`;
 
 export const posterUrl = (path: string) => `https://image.tmdb.org/t/p/w342${path}`;
 
@@ -150,4 +166,13 @@ export async function fetchNextEpisode(t: Extract<Target, { mediaType: "tv" }>):
     if (ep !== undefined) return { season: s.season, episode: ep };
   }
   return null;
+}
+
+/** Someone on a title page's Cast & crew row (server/api/credits.ts). role: "Director", "Creator" or the character. */
+export type CreditPerson = { id: number; name: string; profilePath: string | null; role: string };
+
+export async function fetchCredits(kind: "movie" | "tv", id: string | number): Promise<CreditPerson[]> {
+  const res = await fetch(`/api/credits/${kind}/${id}`);
+  if (!res.ok) throw new Error("Credits failed");
+  return ((await res.json()) as { people: CreditPerson[] }).people;
 }

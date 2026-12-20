@@ -1,0 +1,73 @@
+/* A person in Explore's results: a pill with a round photo, as big as the TV's type scale (phone below). */
+.chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-6) var(--space-3) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.chip:hover,
+.chip:focus-visible {
+  outline: none;
+  background: var(--surface-3);
+  box-shadow: var(--ring);
+}
+
+.photo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.text strong {
+  font-size: var(--text-md);
+}
+
+.text span {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+:global(.remote) .chip {
+  gap: 10px;
+  padding: 6px 16px 6px 6px;
+}
+
+:global(.remote) .photo {
+  width: 40px;
+  height: 40px;
+  font-size: 14px;
+}
+
+:global(.remote) .text strong {
+  font-size: 15px;
+}
+
+:global(.remote) .text span {
+  font-size: 13px;
+}

@@ -1,5 +1,5 @@
 // The only code that talks to TMDB (and so the only code that sees the API key). Raw TMDB shapes stay in this folder.
-import type { TmdbEpisode, TmdbItem, TmdbMovie, TmdbTv } from "./types";
+import type { TmdbEpisode, TmdbItem, TmdbMovie, TmdbPerson, TmdbTv } from "./types";
 
 const BASE = "https://api.themoviedb.org/3";
 
@@ -30,6 +30,9 @@ export function createTmdb(apiKey: string, fetch: typeof globalThis.fetch = glob
     collection: async (id: number) => (await get<{ parts?: TmdbItem[] }>(`/collection/${id}`)).parts ?? [],
     /** What a person worked on, as crew, in films or shows. */
     crewCredits: async (personId: number, type: "movie" | "tv") => (await get<{ crew?: TmdbItem[] }>(`/person/${personId}/${type}_credits`)).crew ?? [],
+    /** A person, with everything they acted in (cast) and worked on (crew), films and shows together. */
+    person: (id: string | number) =>
+      get<TmdbPerson & { combined_credits?: { cast?: TmdbItem[]; crew?: TmdbItem[] } }>(`/person/${id}`, { append_to_response: "combined_credits" }),
     season: async (id: number, season: number) => (await get<{ episodes?: TmdbEpisode[] }>(`/tv/${id}/season/${season}`)).episodes ?? [],
   };
 }

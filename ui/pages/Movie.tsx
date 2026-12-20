@@ -6,6 +6,7 @@ import { PlayButton } from "../components/PlayButton";
 import { WatchOnRow } from "../components/WatchOn";
 import { PageMessage } from "../components/Status";
 import { RelatedRows } from "../components/Recommendations";
+import { CastRow } from "../components/CastRow";
 import { heroAction, PlayGlyph, TitleHero } from "../components/TitleHero";
 import { formatRuntime, timeLeft } from "../lib/format";
 
@@ -38,6 +39,7 @@ export function Movie() {
         <ListToggles mediaType="movie" id={m.id} />
         {saved && <span className={heroAction.aside}>{timeLeft(saved.position, saved.duration)}</span>}
       </TitleHero>
+      <CastRow kind="movie" id={m.id} />
       <RelatedRows kind="movie" id={m.id} />
     </>
   );

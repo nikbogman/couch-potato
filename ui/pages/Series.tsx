@@ -9,6 +9,7 @@ import { ListToggles } from "../components/ListToggles";
 import { ListIcon } from "../components/ListBadge";
 import { LoadError, PageMessage, Status } from "../components/Status";
 import { RelatedRows } from "../components/Recommendations";
+import { CastRow } from "../components/CastRow";
 import { heroAction, PlayGlyph, TitleHero } from "../components/TitleHero";
 import { usePad } from "../navigation/gamepadInput";
 import { placeFocus } from "../navigation/spatial";
@@ -58,6 +59,7 @@ function SeriesPage({ s }: { s: SeriesDetails }) {
       {season !== undefined && (
         <Picker s={s} season={season} select={(n) => setParams({ season: String(n) }, { replace: true })} />
       )}
+      <CastRow kind="tv" id={s.id} />
       <RelatedRows kind="tv" id={s.id} />
     </div>
   );

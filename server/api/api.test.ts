@@ -10,7 +10,7 @@ function api(fetch: Fetch) {
 const get = (a: ReturnType<typeof api>, q?: string) =>
   a(new Request(`http://x/api/search${q === undefined ? "" : `?q=${encodeURIComponent(q)}`}`));
 
-test("search keeps movies and tv in TMDB order, drops people, and maps fields", async () => {
+test("search keeps movies and tv in TMDB order, lists people apart, and maps fields", async () => {
   let called = "";
   const res = await get(
     api(async (url) => {
@@ -18,7 +18,7 @@ test("search keeps movies and tv in TMDB order, drops people, and maps fields", 
       return Response.json({
         results: [
           { media_type: "tv", id: 1, name: "Severance", first_air_date: "2022-02-18", poster_path: "/s.jpg" },
-          { media_type: "person", id: 2, name: "Seven Someone" },
+          { media_type: "person", id: 2, name: "Seven Someone", profile_path: "/p.jpg", known_for_department: "Acting" },
           { media_type: "movie", id: 3, title: "Se7en", release_date: "1995-09-22", poster_path: null },
           { media_type: "movie", id: 4, title: "Untitled", release_date: "" },
         ],
@@ -33,6 +33,7 @@ test("search keeps movies and tv in TMDB order, drops people, and maps fields", 
       { id: 3, mediaType: "movie", title: "Se7en", year: "1995", posterPath: null },
       { id: 4, mediaType: "movie", title: "Untitled", year: null, posterPath: null },
     ],
+    people: [{ id: 2, name: "Seven Someone", profilePath: "/p.jpg", department: "Acting" }],
   });
   const u = new URL(called);
   expect(u.pathname).toBe("/3/search/multi");
@@ -43,9 +44,9 @@ test("search keeps movies and tv in TMDB order, drops people, and maps fields", 
 
 test("blank query returns no results without calling TMDB", async () => {
   const res = await get(api(() => Promise.reject(new Error("should not be called"))), "   ");
-  expect(await res.json()).toEqual({ results: [] });
+  expect(await res.json()).toEqual({ results: [], people: [] });
   const missing = await get(api(() => Promise.reject(new Error("should not be called"))));
-  expect(await missing.json()).toEqual({ results: [] });
+  expect(await missing.json()).toEqual({ results: [], people: [] });
 });
 
 test("TMDB failure becomes a 502 that does not leak the key", async () => {
@@ -173,4 +174,94 @@ test("continue watching skips an item whose TMDB lookup fails", async () => {
   await post(a, "/api/progress", { mediaType: "movie", tmdbId: 1, position: 10, duration: 100 });
   const body = (await (await a(new Request("http://x/api/continue"))).json()) as { results: any[] };
   expect(body.results.map((r) => r.id)).toEqual([1]);
+});
+
+test("a person's page: acted in and directed, most popular first, once each, without talk-show spots", async () => {
+  let called = "";
+  const a = api(async (url) => {
+    called = url;
+    return Response.json({
+      id: 525,
+      name: "Christopher Nolan",
+      profile_path: "/n.jpg",
+      known_for_department: "Directing",
+      combined_credits: {
+        cast: [
+          { media_type: "tv", id: 9, name: "Late Show", popularity: 99, genre_ids: [10767] },
+          { media_type: "movie", id: 1, title: "Inception", release_date: "2010-07-15", popularity: 50 },
+        ],
+        crew: [
+          { media_type: "movie", id: 2, title: "Oppenheimer", release_date: "2023-07-19", popularity: 80, job: "Director" },
+          { media_type: "movie", id: 2, title: "Oppenheimer", release_date: "2023-07-19", popularity: 80, job: "Screenplay" },
+          { media_type: "movie", id: 1, title: "Inception", release_date: "2010-07-15", popularity: 50, job: "Director" },
+          { media_type: "movie", id: 3, title: "Some Film", popularity: 70, job: "Thanks" },
+        ],
+      },
+    });
+  });
+  const res = await a(new Request("http://x/api/person/525"));
+  expect(await res.json()).toEqual({
+    id: 525,
+    name: "Christopher Nolan",
+    profilePath: "/n.jpg",
+    department: "Directing",
+    results: [
+      { id: 2, mediaType: "movie", title: "Oppenheimer", year: "2023", posterPath: null },
+      { id: 1, mediaType: "movie", title: "Inception", year: "2010", posterPath: null },
+    ],
+  });
+  const u = new URL(called);
+  expect(u.pathname).toBe("/3/person/525");
+  expect(u.searchParams.get("append_to_response")).toBe("combined_credits");
+});
+
+test("an unknown person is a 404", async () => {
+  const res = await api(async () => new Response("", { status: 404 }))(new Request("http://x/api/person/1"));
+  expect(res.status).toBe(404);
+});
+
+test("a film's cast & crew: its directors, then the cast in billing order, once each", async () => {
+  let called = "";
+  const a = api(async (url) => {
+    called = url;
+    return Response.json({
+      id: 27205,
+      credits: {
+        crew: [
+          { id: 525, name: "Christopher Nolan", job: "Director", profile_path: "/n.jpg" },
+          { id: 525, name: "Christopher Nolan", job: "Writer" },
+          { id: 7, name: "Someone", job: "Editor" },
+        ],
+        cast: [
+          { id: 2, name: "Elliot Page", character: "Ariadne", order: 2 },
+          { id: 1, name: "Leonardo DiCaprio", character: "Cobb", order: 0, profile_path: "/l.jpg" },
+          { id: 525, name: "Christopher Nolan", character: "Cameo", order: 9 },
+        ],
+      },
+    });
+  });
+  const res = await a(new Request("http://x/api/credits/movie/27205"));
+  expect(await res.json()).toEqual({
+    people: [
+      { id: 525, name: "Christopher Nolan", profilePath: "/n.jpg", role: "Director" },
+      { id: 1, name: "Leonardo DiCaprio", profilePath: "/l.jpg", role: "Cobb" },
+      { id: 2, name: "Elliot Page", profilePath: null, role: "Ariadne" },
+    ],
+  });
+  expect(new URL(called).searchParams.get("append_to_response")).toBe("credits");
+});
+
+test("a series' cast & crew: its creators, then the cast across all seasons", async () => {
+  const a = api(async () =>
+    Response.json({
+      id: 1,
+      created_by: [{ id: 9, name: "Dan Erickson" }],
+      aggregate_credits: { cast: [{ id: 3, name: "Adam Scott", order: 0, roles: [{ character: "Mark S." }] }] },
+    }),
+  );
+  const res = await a(new Request("http://x/api/credits/tv/1"));
+  expect((await res.json()).people).toEqual([
+    { id: 9, name: "Dan Erickson", profilePath: null, role: "Creator" },
+    { id: 3, name: "Adam Scott", profilePath: null, role: "Mark S." },
+  ]);
 });

@@ -1,0 +1,56 @@
+/* A person's page: photo, role, name, then the poster grid (Search.module.css). TV sizes here, phone below. */
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.photo {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface);
+}
+
+.role {
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.name {
+  margin: var(--space-2) 0;
+  font-size: var(--text-3xl);
+  line-height: var(--leading-tight);
+  letter-spacing: -0.02em;
+}
+
+.count {
+  color: var(--muted);
+  font-size: var(--text-md);
+}
+
+:global(.remote) .head {
+  gap: var(--space-4);
+}
+
+:global(.remote) .photo {
+  width: 72px;
+  height: 72px;
+}
+
+:global(.remote) .role {
+  font-size: 12px;
+}
+
+:global(.remote) .name {
+  margin: 2px 0;
+  font-size: 26px;
+}
+
+:global(.remote) .count {
+  font-size: 14px;
+}

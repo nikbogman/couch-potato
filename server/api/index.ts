@@ -3,9 +3,10 @@ import type { ProgressStore } from "../progress/store";
 import { createTmdb } from "../tmdb/client";
 import { notFound, type Ctx } from "./http";
 import { movie } from "./movie";
+import { credits } from "./credits";
 import { continueWatching, getProgress, hide, saveProgress } from "./progress";
 import { forYou, related } from "./related";
-import { search, trending, type MediaType } from "./search";
+import { person, search, trending, type MediaType } from "./search";
 import { season, series, setWatched } from "./series";
 
 export type { SearchResult } from "./search";
@@ -30,6 +31,8 @@ export function createApi({
     let m: RegExpMatchArray | null;
 
     if (path === "/api/search") return search(ctx, (url.searchParams.get("q") ?? "").trim());
+    if ((m = path.match(/^\/api\/person\/(\d+)$/))) return person(ctx, m[1]!);
+    if ((m = path.match(/^\/api\/credits\/(movie|tv)\/(\d+)$/))) return credits(ctx, m[1] as MediaType, m[2]!);
     if ((m = path.match(/^\/api\/trending\/(movie|tv)$/))) return trending(ctx, m[1] as MediaType);
     if ((m = path.match(/^\/api\/movie\/(\d+)$/))) return movie(ctx, m[1]!);
     if ((m = path.match(/^\/api\/tv\/(\d+)$/))) return series(ctx, m[1]!);

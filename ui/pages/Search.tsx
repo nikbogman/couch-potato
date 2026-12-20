@@ -1,8 +1,9 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
-import { searchTitles } from "../lib/api";
+import { search } from "../lib/api";
 import { Card } from "../components/Card";
+import { PersonChip } from "../components/PersonChip";
 import { LoadError, Status } from "../components/Status";
 import { TrendingRow } from "../components/TrendingRow";
 import { useRemote } from "../remote/RemoteContext";
@@ -28,11 +29,12 @@ export function Search() {
 
   const { data, isError, isFetching, refetch } = useQuery({
     queryKey: ["search", q],
-    queryFn: () => searchTitles(q),
+    queryFn: () => search(q),
     enabled: q !== "",
     placeholderData: keepPreviousData,
   });
-  const results = q ? data : undefined;
+  const results = q ? data?.results : undefined;
+  const people = q ? (data?.people ?? []) : [];
   const remote = useRemote();
 
   return (
@@ -41,7 +43,7 @@ export function Search() {
         <h1 className={styles.h1}>Explore</h1>
       ) : (
         <label htmlFor="q" className={styles.label}>
-          Explore movies and series
+          Explore movies, series and people
         </label>
       )}
       <div className={styles.field}>
@@ -63,8 +65,8 @@ export function Search() {
           name="q"
           type="search"
           enterKeyHint="search"
-          placeholder={remote ? "Search movies and series" : "Dune, The Bear…"}
-          aria-label={remote ? "Search movies and series" : undefined}
+          placeholder={remote ? "Movies, series, actors, directors" : "Dune, The Bear, Zendaya, Nolan…"}
+          aria-label={remote ? "Search movies, series, actors and directors" : undefined}
           autoFocus={!remote} // on the phone it would pop the keyboard up on every visit
           autoComplete="off"
           spellCheck={false}
@@ -84,6 +86,17 @@ export function Search() {
             </>
           )}
         </div>
+      )}
+      {!isError && people.length > 0 && (
+        <section aria-label="People">
+          <ul className={styles.people}>
+            {people.map((p) => (
+              <li key={p.id}>
+                <PersonChip p={p} />
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       <SearchStatus q={q} count={results?.length} isError={isError} isFetching={isFetching} retry={() => refetch()} />
       {!isError && results && results.length > 0 && (
