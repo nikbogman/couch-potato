@@ -213,7 +213,7 @@
   text-align: center;
 }
 
-/* All · Films · Series: a row of chips under the counters; the chosen one is filled. */
+/* Films · Series: chips above the counters; the chosen one is filled, and choosing it again shows everything. */
 .kinds {
   display: flex;
   gap: 8px;

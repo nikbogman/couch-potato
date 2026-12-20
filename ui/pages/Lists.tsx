@@ -14,8 +14,8 @@ import styles from "./Lists.module.css";
 const LISTS: List[] = ["to_watch", "watched", "favourites"];
 /** What the counter squares say under their number (designs: Lists · 4). */
 const COUNTED: Record<List, string> = { to_watch: "to go", watched: "seen", favourites: "loved" };
-const KINDS: { kind: Kind; label: string; none: string }[] = [
-  { kind: "all", label: "All", none: "titles" },
+/** Films or Series narrows the page, counters included; neither chosen shows everything. */
+const KINDS: { kind: Exclude<Kind, "all">; label: string; none: string }[] = [
   { kind: "movie", label: "Films", none: "films" },
   { kind: "tv", label: "Series", none: "series" },
 ];
@@ -59,8 +59,8 @@ export function ListRow({ list, hideEmpty = false }: { list: List; hideEmpty?: b
 }
 
 /** One counter square: the list's icon and its size. The selected one fills with the list's colour. */
-function Counter({ list, selected, onSelect, big, pill }: { list: List; selected: boolean; onSelect: () => void; big: boolean; pill?: boolean }) {
-  const total = useList(list).data?.pages[0]?.total;
+function Counter({ list, kind, selected, onSelect, big, pill }: { list: List; kind: Kind; selected: boolean; onSelect: () => void; big: boolean; pill?: boolean }) {
+  const total = useList(list, { kind }).data?.pages[0]?.matching;
   const icon = <ListIcon list={list} size={big ? 36 : 22} color={selected ? "var(--ink)" : listColor(list)} mark={selected ? listColor(list) : undefined} />;
   const number = total ?? "–";
   return (
@@ -118,7 +118,7 @@ export function Lists() {
   const [params, setParams] = useSearchParams();
   const list = LISTS.find((l) => l === params.get("list")) ?? "to_watch";
   const kind = KINDS.find((k) => k.kind === params.get("type"))?.kind ?? "all";
-  // Newest first; All, Films or Series. The counter squares keep counting the whole list.
+  // Newest first; Films, Series or (neither chosen) everything. The counter squares count the same.
   const q = useList(list, { kind });
   const first = q.data?.pages[0];
   const items = q.data?.pages.flatMap((p) => p.items) ?? [];
@@ -169,20 +169,20 @@ export function Lists() {
     };
   }, []);
   const counters = (pill: boolean) =>
-    LISTS.map((l) => <Counter key={l} list={l} selected={l === list} big={!remote} pill={pill} onSelect={() => setParams(query(l, kind), { replace: true })} />);
+    LISTS.map((l) => <Counter key={l} list={l} kind={kind} selected={l === list} big={!remote} pill={pill} onSelect={() => setParams(query(l, kind), { replace: true })} />);
 
   return (
     <div className={`${styles.page} ${remote ? "" : styles.tv}`}>
       <h1 className={styles.h1}>My lists</h1>
-      <div ref={squares} className={styles.counters} role="tablist" aria-label="List" inert={stuck} data-hidden={stuck || undefined}>
-        {counters(false)}
-      </div>
-      <div className={styles.kinds} role="group" aria-label="Show">
+      <div className={styles.kinds} role="group" aria-label="Show only">
         {KINDS.map((k) => (
-          <button key={k.kind} type="button" className={styles.kind} aria-pressed={k.kind === kind} onClick={() => setParams(query(list, k.kind), { replace: true })}>
+          <button key={k.kind} type="button" className={styles.kind} aria-pressed={k.kind === kind} onClick={() => setParams(query(list, k.kind === kind ? "all" : k.kind), { replace: true })}>
             {k.label}
           </button>
         ))}
+      </div>
+      <div ref={squares} className={styles.counters} role="tablist" aria-label="List" inert={stuck} data-hidden={stuck || undefined}>
+        {counters(false)}
       </div>
       <section role="tabpanel" aria-label={LIST_LABELS[list]}>
         <div ref={pinned} className={styles.pinned} data-shown={stuck || undefined} inert={!stuck}>
@@ -223,7 +223,7 @@ export function Lists() {
   );
 }
 
-/** The page's search params: the list (To watch is the default) and the kind (All is the default). */
+/** The page's search params: the list (To watch is the default) and the kind (everything is the default). */
 function query(list: List, kind: Kind): Record<string, string> {
   return { ...(list === "to_watch" ? {} : { list }), ...(kind === "all" ? {} : { type: kind }) };
 }
