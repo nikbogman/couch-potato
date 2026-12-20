@@ -50,12 +50,13 @@ export function collectionRoutes(db: D1Like, userId: number, tmdb: Tmdb, now?: (
     .basePath("/api/collection")
     .onError((err) => (err instanceof TmdbFailed ? fail("TMDB request failed", 502) : Response.json({ error: "Internal error" }, { status: 500 })))
     .get("/", async (c) => {
-      const { list, title = "", order = "newest", offset = "0" } = c.req.query();
+      const { list, title = "", order = "newest", offset = "0", type } = c.req.query();
       const start = Number(offset);
-      if (!LISTS.includes(list as List) || (order !== "newest" && order !== "oldest") || !Number.isInteger(start) || start < 0) {
-        return fail(`list is one of ${LISTS.join(", ")}, order is newest or oldest, offset is a whole number from 0`, 400);
+      const kind = type === "movie" || type === "tv" ? type : undefined;
+      if (!LISTS.includes(list as List) || (order !== "newest" && order !== "oldest") || !Number.isInteger(start) || start < 0 || (type !== undefined && !kind)) {
+        return fail(`list is one of ${LISTS.join(", ")}, order is newest or oldest, offset is a whole number from 0, type is movie or tv`, 400);
       }
-      return c.json(await collection.list(list as List, { title: title.trim(), oldestFirst: order === "oldest", offset: start }));
+      return c.json(await collection.list(list as List, { title: title.trim(), oldestFirst: order === "oldest", offset: start, mediaType: kind }));
     })
     .get("/marks", async (c) => c.json(await collection.marks()))
     .get("/:mediaType/:id", async (c) => {

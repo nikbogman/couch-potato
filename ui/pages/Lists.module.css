@@ -181,7 +181,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 2px var(--c);
+  box-shadow: inset 0 0 0 1.5px var(--c);
 }
 
 .grow {
@@ -213,6 +213,35 @@
   text-align: center;
 }
 
+/* All · Films · Series: a row of chips under the counters; the chosen one is filled. */
+.kinds {
+  display: flex;
+  gap: 8px;
+}
+
+.kind {
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kind[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--ink);
+}
+
+.kind:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
 /* TV: the phone's layout, scaled up, with a poster grid in place of the rows. */
 .tv {
   gap: var(--space-6);
@@ -239,6 +268,16 @@
 
 .tv .what {
   font-size: 20px;
+}
+
+.tv .kinds {
+  gap: var(--space-4);
+}
+
+.tv .kind {
+  height: 56px;
+  padding: 0 28px;
+  font-size: var(--text-md);
 }
 
 .tv .empty {

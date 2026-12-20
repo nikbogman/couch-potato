@@ -184,3 +184,15 @@ test("each user has their own lists", async () => {
   await theirs.setStatus(movie(3), null);
   expect((await mine.list("favourites")).total).toBe(1);
 });
+
+test("a list filters to films or series; total still counts the whole list", async () => {
+  const a = await app();
+  await a.set("movie/3", WATCHED);
+  await a.set("tv/3", WATCHED);
+  const films = await a.list("list=watched&type=movie");
+  expect(films.items.map((i: { mediaType: string }) => i.mediaType)).toEqual(["movie"]);
+  expect([films.total, films.matching]).toEqual([2, 1]);
+  expect((await a.list("list=watched&type=tv")).items.map((i: { mediaType: string }) => i.mediaType)).toEqual(["tv"]);
+  expect((await a.list("list=watched")).items).toHaveLength(2);
+  expect((await a.call("/api/collection?list=watched&type=person")).status).toBe(400);
+});

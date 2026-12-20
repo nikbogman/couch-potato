@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useSearchParams } from "react-router";
 import { posterUrl } from "../lib/api";
 import { addedAgo } from "../lib/added";
-import { LIST_LABELS, useList, useMarks, type List, type ListItem } from "../lib/collection";
+import { LIST_LABELS, useList, useMarks, type Kind, type List, type ListItem } from "../lib/collection";
 import { Card } from "../components/Card";
 import { ListIcon, listColor } from "../components/ListBadge";
 import { ScrollRow } from "../components/ScrollRow";
@@ -14,6 +14,11 @@ import styles from "./Lists.module.css";
 const LISTS: List[] = ["to_watch", "watched", "favourites"];
 /** What the counter squares say under their number (designs: Lists · 4). */
 const COUNTED: Record<List, string> = { to_watch: "to go", watched: "seen", favourites: "loved" };
+const KINDS: { kind: Kind; label: string; none: string }[] = [
+  { kind: "all", label: "All", none: "titles" },
+  { kind: "movie", label: "Films", none: "films" },
+  { kind: "tv", label: "Series", none: "series" },
+];
 const watchedOn = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
 
 /** A list's first page as a row of poster cards (Home's To watch row), headed by the list's name. Empty says so. */
@@ -112,8 +117,9 @@ export function Lists() {
   const base = useBase();
   const [params, setParams] = useSearchParams();
   const list = LISTS.find((l) => l === params.get("list")) ?? "to_watch";
-  // Newest first, no filter (designs: Lists · 4).
-  const q = useList(list);
+  const kind = KINDS.find((k) => k.kind === params.get("type"))?.kind ?? "all";
+  // Newest first; All, Films or Series. The counter squares keep counting the whole list.
+  const q = useList(list, { kind });
   const first = q.data?.pages[0];
   const items = q.data?.pages.flatMap((p) => p.items) ?? [];
   const sentinel = useRef<HTMLLIElement>(null);
@@ -163,13 +169,20 @@ export function Lists() {
     };
   }, []);
   const counters = (pill: boolean) =>
-    LISTS.map((l) => <Counter key={l} list={l} selected={l === list} big={!remote} pill={pill} onSelect={() => setParams(l === "to_watch" ? {} : { list: l }, { replace: true })} />);
+    LISTS.map((l) => <Counter key={l} list={l} selected={l === list} big={!remote} pill={pill} onSelect={() => setParams(query(l, kind), { replace: true })} />);
 
   return (
     <div className={`${styles.page} ${remote ? "" : styles.tv}`}>
       <h1 className={styles.h1}>My lists</h1>
       <div ref={squares} className={styles.counters} role="tablist" aria-label="List" inert={stuck} data-hidden={stuck || undefined}>
         {counters(false)}
+      </div>
+      <div className={styles.kinds} role="group" aria-label="Show">
+        {KINDS.map((k) => (
+          <button key={k.kind} type="button" className={styles.kind} aria-pressed={k.kind === kind} onClick={() => setParams(query(list, k.kind), { replace: true })}>
+            {k.label}
+          </button>
+        ))}
       </div>
       <section role="tabpanel" aria-label={LIST_LABELS[list]}>
         <div ref={pinned} className={styles.pinned} data-shown={stuck || undefined} inert={!stuck}>
@@ -181,6 +194,8 @@ export function Lists() {
           <LoadError what={LIST_LABELS[list]} retry={() => q.refetch()} />
         ) : !first ? (
           <Status>Loading…</Status>
+        ) : !items.length && kind !== "all" && first.total ? (
+          <p className={styles.empty}>No {KINDS.find((k) => k.kind === kind)!.none} in {LIST_LABELS[list]}.</p>
         ) : !items.length ? (
           <p className={styles.empty}>
             Nothing here yet. <Link to={`${base}/search`}>Find something in Explore</Link>
@@ -206,6 +221,11 @@ export function Lists() {
       </section>
     </div>
   );
+}
+
+/** The page's search params: the list (To watch is the default) and the kind (All is the default). */
+function query(list: List, kind: Kind): Record<string, string> {
+  return { ...(list === "to_watch" ? {} : { list }), ...(kind === "all" ? {} : { type: kind }) };
 }
 
 function rowMeta(r: ListItem, list: List) {

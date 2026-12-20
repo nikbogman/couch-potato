@@ -12,9 +12,14 @@ export type Change = { status: Status | null } | { favourite: boolean };
 
 export const LIST_LABELS: Record<List, string> = { to_watch: "To watch", watched: "Watched", favourites: "Favourites" };
 
-export function listUrl(list: List, { title = "", oldestFirst = false, offset = 0 } = {}) {
+/** Which kind of title a list shows: everything, only films or only series. */
+export type Kind = "all" | MediaType;
+type Page = { title?: string; oldestFirst?: boolean; offset?: number; kind?: Kind };
+
+export function listUrl(list: List, { title = "", oldestFirst = false, offset = 0, kind = "all" }: Page = {}) {
   const q = new URLSearchParams({ list, order: oldestFirst ? "oldest" : "newest", offset: String(offset) });
   if (title.trim()) q.set("title", title.trim());
+  if (kind !== "all") q.set("type", kind);
   return `/api/collection?${q}`;
 }
 
@@ -23,7 +28,7 @@ async function json<T>(res: Response, what: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-export const fetchList = async (list: List, page: { title?: string; oldestFirst?: boolean; offset?: number } = {}) =>
+export const fetchList = async (list: List, page: Page = {}) =>
   json<ListPage>(await fetch(listUrl(list, page)), "load the list");
 
 export const fetchEntry = async (mediaType: MediaType, id: number | string) =>
@@ -75,10 +80,10 @@ export function useChangeEntry(mediaType: MediaType, id: number | string) {
   });
 }
 
-export function useList(list: List, { title = "", oldestFirst = false } = {}) {
+export function useList(list: List, { title = "", oldestFirst = false, kind = "all" as Kind } = {}) {
   return useInfiniteQuery({
-    queryKey: [...KEY, "list", list, title.trim(), oldestFirst],
-    queryFn: ({ pageParam }) => fetchList(list, { title, oldestFirst, offset: pageParam }),
+    queryKey: [...KEY, "list", list, title.trim(), oldestFirst, kind],
+    queryFn: ({ pageParam }) => fetchList(list, { title, oldestFirst, kind, offset: pageParam }),
     initialPageParam: 0,
     getNextPageParam: (last) => last.nextOffset ?? undefined,
   });

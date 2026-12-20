@@ -103,14 +103,15 @@ export function createCollection(db: D1Like, userId: number, lookup: (k: Key) =>
 
     /**
      * Newest first unless oldestFirst. To watch sorts by when it was added, Watched and Favourites by when it was watched.
-     * `total` counts the whole list, `matching` only titles containing `title`.
+     * `total` counts the whole list, `matching` only titles containing `title` (and of `mediaType`, when given).
      */
-    async list(list: List, { title = "", oldestFirst = false, offset = 0 }: { title?: string; oldestFirst?: boolean; offset?: number } = {}) {
+    async list(list: List, { title = "", oldestFirst = false, offset = 0, mediaType }: { title?: string; oldestFirst?: boolean; offset?: number; mediaType?: MediaType } = {}) {
       const where = `user_id = ?3 and ${list === "favourites" ? "favourite = 1" : `status = '${list}'`}`;
       const date = list === "to_watch" ? "added_at" : "watched_at";
       const dir = oldestFirst ? "asc" : "desc";
       const pattern = `%${title.replace(/[\\%_]/g, "\\$&")}%`;
-      const search = `${where} and title like ?1 escape '\\'`;
+      const kind = mediaType === "tv" || mediaType === "movie" ? ` and media_type = '${mediaType}'` : "";
+      const search = `${where} and title like ?1 escape '\\'${kind}`;
       const [{ results }, total, matching] = await Promise.all([
         db
           .prepare(`select * from collection where ${search} order by ${date} ${dir}, media_type ${dir}, tmdb_id ${dir} limit ${PAGE_SIZE} offset ?2`)
