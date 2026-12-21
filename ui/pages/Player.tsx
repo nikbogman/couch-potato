@@ -291,7 +291,7 @@ function PlayerScreen({ id, season, episode }: { id: string; season?: number; ep
     else if (cmd.cmd === "fullscreen") toggleFull();
     else if (cmd.cmd === "switchPlayer") {
       setNote(null);
-      switchTo(cyclePlayer(wanted.current));
+      switchTo(cmd.player && PLAYER_IDS.includes(cmd.player) ? cmd.player : cyclePlayer(wanted.current));
     } else if (cmd.cmd === "nextEpisode") goNext();
     else if (loaded) {
       // Before the page has loaded nothing can take the command, so it must not look done on the phone either.

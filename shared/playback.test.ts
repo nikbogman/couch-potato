@@ -24,3 +24,9 @@ test("now-playing state: null is idle, malformed is undefined", () => {
   expect(parseNowPlaying({ ...np, position: "1" }, parseTarget)).toBeUndefined();
   expect(parseNowPlaying({ ...np, target: {} }, parseTarget)).toBeUndefined();
 });
+
+test("switchPlayer may name a player; without one (older phones, the pad) it cycles", () => {
+  expect(parseRemoteCommand({ cmd: "switchPlayer", player: "p2" })).toEqual({ cmd: "switchPlayer", player: "p2" });
+  expect(parseRemoteCommand({ cmd: "switchPlayer" })).toEqual({ cmd: "switchPlayer" });
+  expect(parseRemoteCommand({ cmd: "switchPlayer", player: 3 })).toEqual({ cmd: "switchPlayer" });
+});

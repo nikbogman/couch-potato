@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { backdropUrl } from "../lib/api";
 import { PAUSE_ICON, PLAY_ICON } from "../components/NowPlayingBar";
 import { PhoneIcon, TvIcon } from "../components/WatchOn";
-import { adapter, mmss } from "../player/adapters";
+import { mmss, PLAYERS } from "../player/adapters";
 import { useRemote } from "../remote/RemoteContext";
 import type { NowPlaying as Np, RemoteCommand } from "../../shared/playback";
 import styles from "./NowPlaying.module.css";
@@ -13,7 +13,8 @@ const icon = { "aria-hidden": true, viewBox: "0 0 24 24", fill: "none", stroke: 
 
 /**
  * Now playing (designs: Phone · Watch and cast). On the phone: the embed (the layout's stage, above this), title, timeline and
- * Switch player / Next episode or Full screen, then "Continue on a TV". Casting: the remote, with Watch on phone and Stop.
+ * the Player picker, Next episode or Full screen, then "Continue on a TV". Casting: the remote, the Player picker, Next episode,
+ * Full screen (on the TV), Watch on phone and Stop.
  */
 export function NowPlaying() {
   const remote = useRemote();
@@ -27,8 +28,8 @@ export function NowPlaying() {
       <div className={styles.page}>
         <Names np={np} />
         <Scrub np={np} run={phone.run} />
+        <PlayerPicker np={np} run={phone.run} />
         <div className={styles.actions}>
-          <SwitchPlayer np={np} run={phone.run} />
           {np.episode ? (
             <button type="button" className={styles.action} disabled={!np.canNext} onClick={() => phone.run({ cmd: "nextEpisode" })}>
               Next episode
@@ -92,10 +93,16 @@ export function NowPlaying() {
         </button>
         {skip(SKIP, "Forward 10 seconds", "M20 12a8 8 0 1 1-2.5-5.8M20 4v4h-4")}
       </div>
+      <PlayerPicker np={np} run={command} />
       <div className={styles.actions}>
-        <SwitchPlayer np={np} run={command} />
-        <button type="button" className={styles.action} disabled={!np.canNext} onClick={() => command({ cmd: "nextEpisode" })}>
-          Next episode
+        {np.episode && (
+          <button type="button" className={styles.action} disabled={!np.canNext} onClick={() => command({ cmd: "nextEpisode" })}>
+            Next episode
+          </button>
+        )}
+        <button type="button" className={styles.action} aria-pressed={np.fullscreen} onClick={() => command({ cmd: "fullscreen" })}>
+          <TvIcon size={18} />
+          {np.fullscreen ? "Exit full screen" : "Full screen"}
         </button>
         <button type="button" className={styles.action} onClick={() => pick(null)}>
           <PhoneIcon size={18} />
@@ -125,12 +132,31 @@ function Names({ np }: { np: Np }) {
   );
 }
 
-function SwitchPlayer({ np, run }: { np: Np; run: (c: RemoteCommand) => void }) {
+/**
+ * Which player (video source) plays it, as on the TV's dock: one segment per player, the one playing filled. Tapping another
+ * switches to it at the same position. Hidden when the build has a single player. Not a device: that's Watch on phone / a TV.
+ */
+function PlayerPicker({ np, run }: { np: Np; run: (c: RemoteCommand) => void }) {
+  if (PLAYERS.length < 2) return null;
   return (
-    <button type="button" className={styles.action} onClick={() => run({ cmd: "switchPlayer" })}>
-      <span className="sr-only">Switch player, now Player {adapter(np.player).label}. </span>
-      <span aria-hidden="true">Switch player · {adapter(np.player).label}</span>
-    </button>
+    <div className={styles.picker} role="radiogroup" aria-label="Player">
+      <span className={styles.pickerLabel} aria-hidden="true">
+        Player
+      </span>
+      {PLAYERS.map((p) => (
+        <button
+          key={p.id}
+          type="button"
+          role="radio"
+          aria-checked={p.id === np.player}
+          aria-label={`Player ${p.label}`}
+          className={styles.segment}
+          onClick={() => p.id !== np.player && run({ cmd: "switchPlayer", player: p.id })}
+        >
+          {p.label}
+        </button>
+      ))}
+    </div>
   );
 }
 

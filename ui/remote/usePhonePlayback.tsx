@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchMovie, fetchNextEpisode, fetchProgress, fetchSeason, fetchSeries } from "../lib/api";
 import type { PlayerId, Target } from "../../shared/types";
 import type { NowPlaying, PlaybackCommand, RemoteCommand } from "../../shared/playback";
-import { adapter, createSilenceWatch, cyclePlayer, DEFAULT_PLAYER, FALLBACK_AFTER_MS, resumePoint } from "../player/adapters";
+import { adapter, createSilenceWatch, cyclePlayer, DEFAULT_PLAYER, FALLBACK_AFTER_MS, PLAYER_IDS, resumePoint } from "../player/adapters";
 import { createPlaybackState } from "../player/playbackState";
 import { usePlayerProgress } from "../player/usePlayerProgress";
 import { preferredPlayer, setPreferredPlayer } from "../player/preferred";
@@ -103,7 +103,7 @@ export function usePhonePlayback(shown: boolean): { phone: PhonePlayback; stage:
   };
   const run = (cmd: RemoteCommand) => {
     if (!loaded) return;
-    if (cmd.cmd === "switchPlayer") switchTo(cyclePlayer(loaded.player));
+    if (cmd.cmd === "switchPlayer") switchTo(cmd.player && PLAYER_IDS.includes(cmd.player) ? cmd.player : cyclePlayer(loaded.player));
     else if (cmd.cmd === "nextEpisode") {
       if (t?.mediaType === "tv" && next.data) void leave().then(() => start({ ...t, ...next.data! }));
     } else if (cmd.cmd === "fullscreen") void frame.current?.requestFullscreen?.().catch(() => {});

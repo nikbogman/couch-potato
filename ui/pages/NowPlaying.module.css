@@ -232,3 +232,40 @@
 button:focus-visible {
   box-shadow: 0 0 0 2px var(--ink), 0 0 0 5px var(--text);
 }
+
+/* Player picker: "Player" then a segment per player, the playing one filled (the TV dock's switch, at phone size). */
+.picker {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.pickerLabel {
+  padding: 0 10px 0 8px;
+  color: var(--muted);
+  font: 600 14px var(--font-body);
+}
+
+.segment {
+  flex: 1;
+  height: 40px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-soft);
+  font: 600 15px var(--font-body);
+  cursor: pointer;
+}
+
+.segment[aria-checked="true"] {
+  background: var(--text);
+  color: var(--ink);
+}
+
+/* An odd number of actions: the first takes the whole row (a film's Full screen, the phone's lone Next or Full screen). */
+.actions > :first-child:nth-last-child(odd) {
+  grid-column: 1 / -1;
+}

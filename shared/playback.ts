@@ -13,7 +13,7 @@ export type PlaybackCommand =
   | { cmd: "getStatus" };
 
 /** What a phone can ask the TV: playback commands plus what the TV's player screen does itself. `fullscreen` toggles. */
-export type RemoteCommand = PlaybackCommand | { cmd: "nextEpisode" } | { cmd: "switchPlayer" } | { cmd: "stop" } | { cmd: "fullscreen" };
+export type RemoteCommand = PlaybackCommand | { cmd: "nextEpisode" } | { cmd: "switchPlayer"; player?: PlayerId } | { cmd: "stop" } | { cmd: "fullscreen" };
 
 /** What the TV reports while the player is open. `null` (idle) is sent everywhere else. */
 export type NowPlaying = {
@@ -45,8 +45,11 @@ export const clamp01 = (v: number) => clamp(v, 0, 1);
 /** Validates untrusted JSON. */
 export function parseRemoteCommand(c: any): RemoteCommand | null {
   switch (c?.cmd) {
-    case "play": case "pause": case "togglePlay": case "getStatus": case "nextEpisode": case "switchPlayer": case "stop": case "fullscreen":
+    case "play": case "pause": case "togglePlay": case "getStatus": case "nextEpisode": case "stop": case "fullscreen":
       return { cmd: c.cmd };
+    // A named player, or (no player, from older phones and the pad's X) the next one along.
+    case "switchPlayer":
+      return typeof c.player === "string" && c.player.length <= 64 ? { cmd: "switchPlayer", player: c.player } : { cmd: "switchPlayer" };
     case "seekTo": return num(c.time) && c.time >= 0 ? { cmd: "seekTo", time: c.time } : null;
     case "seekBy": return num(c.delta) ? { cmd: "seekBy", delta: c.delta } : null;
     case "setVolume": return num(c.volume) ? { cmd: "setVolume", volume: clamp01(c.volume) } : null;
