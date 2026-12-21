@@ -19,7 +19,7 @@
   background: var(--surface);
 }
 
-/* Idle or full screen: the dock hides and the video takes the whole screen. */
+/* Full screen: the dock hides and the video takes the whole screen. */
 .player[data-bare] {
   padding: 0;
   background: #000;

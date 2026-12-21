@@ -32,7 +32,7 @@ const desktop = "__TAURI__" in globalThis;
 
 const STARTUP_MS = 15_000; // how long after a load the player gets its one "is it really playing?" check
 const NOTE_MS = 6000; // how long the "switched" note stays (it fades over the same time)
-const IDLE_MS = 6000; // the dock hides after this long without a key, pad or mouse, so the video gets the whole screen
+const IDLE_MS = 6000; // after this long without a key, pad or mouse the dock lets go of focus (it stays on screen)
 
 /** Local clock time, 24-hour, for the meta line's "ends 23:14". */
 export const clock = (ms: number) => {
@@ -336,7 +336,8 @@ function PlayerScreen({ id, season, episode }: { id: string; season?: number; ep
     window.focus();
   };
   const inBar = () => !!controls.current?.contains(document.activeElement);
-  // The dock comes back on any key, pad press or mouse movement, and hide again after IDLE_MS without one, so the video gets the screen.
+  // After IDLE_MS without a key, pad press or mouse movement the dock lets go of focus (the next press lands on play/pause) and the
+  // video takes the TV app's pointer. The dock stays on screen: only Full screen hides it.
   const [idle, setIdle] = useState(false);
   const idleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const wake = () => {
@@ -435,7 +436,9 @@ function PlayerScreen({ id, season, episode }: { id: string; season?: number; ep
   const pct = duration ? Math.min(100, (100 * position) / duration) : 0;
   const left = duration - position;
   const meta = [...(isTv ? [title, `S${season} E${episode}`] : []), duration > 0 && left > 0 && `ends ${clock(Date.now() + left * 1000)}`].filter(Boolean).join(" · ");
-  const hidden = full || idle;
+  // Only Full screen (a press, or the phone's button) takes the dock away and the video edge to edge. Idle doesn't: going bare
+  // on its own after a few seconds looked like the TV entering full screen by itself.
+  const hidden = full;
   return (
     // designs: TV · Playing, G (open dock). data-bar: the arrows move focus within the dock, never into the iframe.
     <div className={styles.player} data-bar data-bare={hidden || undefined}>
