@@ -1,6 +1,7 @@
 import { createContext, useContext } from "react";
 import type { Target } from "../../shared/types";
-import type { NowPlaying, RemoteCommand } from "../../shared/playback";
+import type { RemoteCommand } from "../../shared/playback";
+import type { Live } from "./live";
 import type { PhonePlayback } from "./usePhonePlayback";
 
 /** A paired TV as the phone sees it. */
@@ -21,8 +22,8 @@ export type Remote = {
   stop(): void;
   /** Opens the Watch on sheet. */
   openSheet(): void;
-  /** What a TV is playing (the picked one first), or null when none is. */
-  nowPlaying: NowPlaying | null;
+  /** What a TV is playing (the picked one first), or null when none is. Includes what a command just sent should have done. */
+  nowPlaying: Live | null;
   /** The TV `nowPlaying` is on. */
   playingTv: Tv | null;
   /** A playback command for `playingTv`. */

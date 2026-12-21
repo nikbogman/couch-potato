@@ -37,3 +37,13 @@ test("reporter throttles timeupdate to one per second but sends everything else 
   r.event("timeupdate");
   expect(sent).toBe(4);
 });
+
+test("a timeupdate that doesn't move the time on (one more as it pauses) doesn't flip it back to playing", () => {
+  const s = createPlaybackState();
+  s.event({ kind: "timeupdate", currentTime: 10, duration: 100 });
+  s.event({ kind: "pause", currentTime: 10.5, duration: 100 });
+  s.event({ kind: "timeupdate", currentTime: 10.5, duration: 100 });
+  expect(s.get().playing).toBe(false);
+  s.event({ kind: "timeupdate", currentTime: 11, duration: 100 }); // the time runs again: it plays
+  expect(s.get().playing).toBe(true);
+});

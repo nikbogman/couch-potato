@@ -1,20 +1,25 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Target } from "../../shared/types";
 import { NowPlayingBar } from "../components/NowPlayingBar";
 import { CastChip, WatchOnSheet } from "../components/WatchOn";
-import type { NowPlaying, RemoteCommand } from "../../shared/playback";
+import type { RemoteCommand } from "../../shared/playback";
 import { RemoteContext, type Remote, type Tv } from "../remote/RemoteContext";
 import { InUseElsewhere, useKicked } from "../remote/Kicked";
 import { connectSocket, type Socket } from "../remote/socket";
 import { usePhonePlayback } from "../remote/usePhonePlayback";
+import { agrees, GUESS_MS, guessFor, withGuess, type Guess, type Live } from "../remote/live";
 import { fetchMe } from "../lib/account";
 import styles from "./RemoteLayout.module.css";
 
 const NOTICE_MS = 2500;
 const NOW_PLAYING = "/remote/now-playing";
 const CAST_KEY = "couch.castTo"; // the TV Play goes to, remembered on this phone
+// A dropped socket (the phone woke, switched apps, lost signal for a moment) usually comes back within seconds. Until this
+// long has passed, keep showing the TVs and what they play, so a blip doesn't look like casting stopped; reconnecting
+// brings presence and fresh state that replace it.
+const OFFLINE_GRACE_MS = 10_000;
 
 // designs: Phone · Watch and cast. The Remote tab is gone: the mini player and the now-playing screen replace it.
 const TABS = [
@@ -50,7 +55,9 @@ const chevron = (d: string) => (
 export function RemoteLayout() {
   const [online, setOnline] = useState<string[]>([]); // ids of the open TVs
   const [socket, setSocket] = useState<Socket | null>(null);
-  const [states, setStates] = useState<Record<string, NowPlaying>>({}); // what each TV is playing
+  const [states, setStates] = useState<Record<string, Live>>({}); // what each TV is playing, and when that was heard
+  const [guess, setGuess] = useState<Guess | null>(null); // what the last command to the playing TV should do, until it says so
+  const offline = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
@@ -76,20 +83,35 @@ export function RemoteLayout() {
           setOnline(m.tvs);
           setStates((all) => Object.fromEntries(Object.entries(all).filter(([id]) => m.tvs.includes(id))));
           learn(m.tvs);
-        } else if (m.type === "state")
-          setStates(({ [m.tvId]: _, ...rest }) => (m.state ? { ...rest, [m.tvId]: m.state } : rest));
+        } else if (m.type === "state") {
+          const state = m.state;
+          setStates(({ [m.tvId]: _, ...rest }) => (state ? { ...rest, [m.tvId]: { ...state, heardAt: Date.now() } } : rest));
+          setGuess((g) => (g && (!state || agrees(state, g)) ? null : g));
+        }
       },
       (open) => {
-        if (!open) {
-          setOnline([]); // can't hear about the TVs while disconnected
-          setStates({});
-        }
+        clearTimeout(offline.current);
+        if (!open)
+          offline.current = setTimeout(() => {
+            setOnline([]); // still can't hear about the TVs: stop claiming them
+            setStates({});
+          }, OFFLINE_GRACE_MS);
       },
       kicked,
     );
     setSocket(s);
-    return () => s.close();
+    return () => {
+      clearTimeout(offline.current);
+      s.close();
+    };
   }, []);
+
+  // A guess the TV never confirmed (a lost command) gives way to what the TV says.
+  useEffect(() => {
+    if (!guess) return;
+    const id = setTimeout(() => setGuess(null), GUESS_MS);
+    return () => clearTimeout(id);
+  }, [guess]);
 
   useEffect(() => {
     if (!notice) return;
@@ -100,9 +122,14 @@ export function RemoteLayout() {
   const tvs: Tv[] = (me.data?.tvs ?? []).map((t) => ({ id: String(t.id), name: t.name, online: online.includes(String(t.id)), lastSeen: t.lastSeen }));
   const castTo = tvs.find((t) => t.id === chosen && t.online) ?? null;
   const playingId = castTo && states[castTo.id] ? castTo.id : Object.keys(states)[0];
-  const nowPlaying = playingId ? states[playingId]! : null;
+  const nowPlaying = playingId ? withGuess(states[playingId]!, guess, Date.now()) : null;
   const playingTv = tvs.find((t) => t.id === playingId) ?? null;
-  const command = (command: RemoteCommand) => void (playingId && socket?.send({ type: "command", tvId: playingId, command }));
+  const command = (command: RemoteCommand) => {
+    if (!playingId || !socket) return;
+    socket.send({ type: "command", tvId: playingId, command });
+    const g = nowPlaying && guessFor(nowPlaying, command, Date.now());
+    if (g) setGuess(g);
+  };
   /** Casts to `tv`. The room releases any other TV that's playing. */
   const send = (tv: Tv, target: Target, at?: number) => socket?.send({ type: "play", tvId: tv.id, target, ...(at !== undefined && { at }) });
   const choose = (id: string | null) => {

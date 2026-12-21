@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router";
 import { backdropUrl } from "../lib/api";
 import { useRemote } from "../remote/RemoteContext";
+import { useLivePosition, type Live } from "../remote/live";
 import { TvIcon } from "./WatchOn";
 import styles from "./NowPlayingBar.module.css";
 
@@ -11,6 +12,16 @@ export const PAUSE_ICON = (
     <rect x="14" y="5" width="4" height="14" rx="1" />
   </>
 );
+
+/** The progress line under the mini player, moving with the video between the TV's reports. */
+function Track({ np }: { np: Live }) {
+  const position = useLivePosition(np);
+  return (
+    <div className={styles.track} aria-hidden="true">
+      <div className={styles.fill} style={{ width: `${np.duration > 0 ? Math.min(100, (position / np.duration) * 100) : 0}%` }} />
+    </div>
+  );
+}
 
 /** Phone only (designs: Phone · Watch and cast, mini player): what plays and where, above the tabs. Tapping it opens the phone player or the remote. */
 export function NowPlayingBar() {
@@ -42,9 +53,7 @@ export function NowPlayingBar() {
           </svg>
         </button>
       </div>
-      <div className={styles.track} aria-hidden="true">
-        <div className={styles.fill} style={{ width: `${np.duration > 0 ? Math.min(100, (np.position / np.duration) * 100) : 0}%` }} />
-      </div>
+      <Track np={np} />
     </div>
   );
 }

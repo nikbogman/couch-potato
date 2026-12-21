@@ -2,6 +2,9 @@
 import { clamp01, type PlaybackCommand } from "../../shared/playback";
 import type { PlayerEvent } from "./playerEvent";
 
+/** How far a timeupdate must move the time on to count as playing. */
+const MOVED_S = 0.1;
+
 /** The player's live numbers, from its events and from our own commands (not every player reports volume). */
 export function createPlaybackState() {
   const s = { position: 0, duration: 0, playing: false, muted: false, volume: 1 };
@@ -15,9 +18,14 @@ export function createPlaybackState() {
         if (e.kind === "episodechange") Object.assign(s, { position: 0, duration: 0 });
         return;
       }
+      const was = s.position;
       if (e.currentTime > 0) s.position = e.currentTime;
       if (e.duration > 0) s.duration = e.duration;
       if (e.kind === "pause" || e.kind === "ended") s.playing = false;
+      // Players send one more timeupdate as they pause (and some while paused or seeking): only time that moves on means playing.
+      else if (e.kind === "timeupdate") {
+        if (e.currentTime - was > MOVED_S) s.playing = true;
+      }
       else if (e.kind === "status") {
         if (e.paused !== undefined) s.playing = !e.paused;
         if (e.muted !== undefined) s.muted = e.muted;

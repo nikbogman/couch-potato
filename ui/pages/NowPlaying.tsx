@@ -5,6 +5,7 @@ import { PAUSE_ICON, PLAY_ICON } from "../components/NowPlayingBar";
 import { PhoneIcon, TvIcon } from "../components/WatchOn";
 import { mmss, PLAYERS } from "../player/adapters";
 import { useRemote } from "../remote/RemoteContext";
+import { useLivePosition, type Live } from "../remote/live";
 import type { NowPlaying as Np, RemoteCommand } from "../../shared/playback";
 import styles from "./NowPlaying.module.css";
 
@@ -161,9 +162,10 @@ function PlayerPicker({ np, run }: { np: Np; run: (c: RemoteCommand) => void }) 
 }
 
 /** Position with times; seeks when the thumb is let go. */
-function Scrub({ np, run }: { np: Np; run: (c: RemoteCommand) => void }) {
+function Scrub({ np, run }: { np: Live; run: (c: RemoteCommand) => void }) {
   const [drag, setDrag] = useState<number | null>(null);
-  const shown = drag ?? np.position;
+  const live = useLivePosition(np);
+  const shown = drag ?? live;
   const max = Math.max(np.duration, shown, 1);
   const commit = () => {
     if (drag !== null) run({ cmd: "seekTo", time: drag });
