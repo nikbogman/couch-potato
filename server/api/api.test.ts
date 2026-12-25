@@ -34,6 +34,7 @@ test("search keeps movies and tv in TMDB order, lists people apart, and maps fie
       { id: 4, mediaType: "movie", title: "Untitled", year: null, posterPath: null },
     ],
     people: [{ id: 2, name: "Seven Someone", profilePath: "/p.jpg", department: "Acting" }],
+    top: "title",
   });
   const u = new URL(called);
   expect(u.pathname).toBe("/3/search/multi");
@@ -44,9 +45,9 @@ test("search keeps movies and tv in TMDB order, lists people apart, and maps fie
 
 test("blank query returns no results without calling TMDB", async () => {
   const res = await get(api(() => Promise.reject(new Error("should not be called"))), "   ");
-  expect(await res.json()).toEqual({ results: [], people: [] });
+  expect(await res.json()).toEqual({ results: [], people: [], top: null });
   const missing = await get(api(() => Promise.reject(new Error("should not be called"))));
-  expect(await missing.json()).toEqual({ results: [], people: [] });
+  expect(await missing.json()).toEqual({ results: [], people: [], top: null });
 });
 
 test("TMDB failure becomes a 502 that does not leak the key", async () => {
@@ -60,6 +61,59 @@ test("TMDB failure becomes a 502 that does not leak the key", async () => {
     expect(res.status).toBe(502);
     expect(await res.text()).not.toContain("KEY");
   }
+});
+
+test("search names a person as the top result when TMDB ranks them first, with what they're known for", async () => {
+  const res = await get(
+    api(async () =>
+      Response.json({
+        results: [
+          { media_type: "person", id: 525, name: "Christopher Nolan", known_for_department: "Directing", known_for: [{ title: "Inception" }, { title: "Interstellar" }, { name: "Westworld" }, { title: "Tenet" }] },
+          { media_type: "movie", id: 872585, title: "Oppenheimer", release_date: "2023-07-19" },
+        ],
+      }),
+    ),
+    "nolan",
+  );
+  const body = (await res.json()) as { top: string; people: { knownFor?: string[] }[] };
+  expect(body.top).toBe("person");
+  expect(body.people[0]!.knownFor).toEqual(["Inception", "Interstellar", "Westworld"]);
+});
+
+test("trending/all keeps films and series with a backdrop, adds genre names, and stops at five", async () => {
+  let called = "";
+  const items = [
+    { media_type: "tv", id: 1, name: "Silent Night", first_air_date: "2026-01-01", backdrop_path: "/b.jpg", genre_ids: [80, 9648, 18] },
+    { media_type: "person", id: 2, name: "Someone", backdrop_path: "/x.jpg" },
+    { media_type: "movie", id: 3, title: "No backdrop" },
+    ...Array.from({ length: 6 }, (_, i) => ({ media_type: "movie", id: 10 + i, title: `M${i}`, backdrop_path: "/m.jpg" })),
+  ];
+  const res = await api(async (url) => ((called = url), Response.json({ results: items })))(new Request("http://x/api/trending/all"));
+  const { results } = (await res.json()) as { results: { id: number; backdropPath: string; genres: string[] }[] };
+  expect(new URL(called).pathname).toBe("/3/trending/all/week");
+  expect(results.map((r) => r.id)).toEqual([1, 10, 11, 12, 13]);
+  expect(results[0]).toMatchObject({ mediaType: "tv", title: "Silent Night", year: "2026", backdropPath: "/b.jpg", genres: ["Crime", "Mystery"] });
+});
+
+test("popular people come from TMDB's popular list", async () => {
+  let called = "";
+  const res = await api(async (url) => ((called = url), Response.json({ results: [{ id: 1, name: "Zendaya", known_for_department: "Acting" }] })))(
+    new Request("http://x/api/people/popular"),
+  );
+  expect(new URL(called).pathname).toBe("/3/person/popular");
+  expect(await res.json()).toEqual({ people: [{ id: 1, name: "Zendaya", profilePath: null, department: "Acting" }] });
+});
+
+test("discover lists a genre's popular titles, and refuses a genre that isn't an id", async () => {
+  let called = "";
+  const a = api(async (url) => ((called = url), Response.json({ results: [{ id: 5, name: "Dark", first_air_date: "2017-12-01" }] })));
+  const res = await a(new Request("http://x/api/discover/tv?genre=80"));
+  expect(await res.json()).toEqual({ results: [{ id: 5, mediaType: "tv", title: "Dark", year: "2017", posterPath: null }] });
+  const u = new URL(called);
+  expect(u.pathname).toBe("/3/discover/tv");
+  expect(u.searchParams.get("with_genres")).toBe("80");
+  expect(u.searchParams.get("sort_by")).toBe("popularity.desc");
+  expect((await a(new Request("http://x/api/discover/movie?genre=80,35"))).status).toBe(400);
 });
 
 test("unknown api paths are 404", async () => {

@@ -6,7 +6,7 @@ import { movie } from "./movie";
 import { credits } from "./credits";
 import { continueWatching, getProgress, hide, saveProgress } from "./progress";
 import { forYou, related } from "./related";
-import { person, search, trending, type MediaType } from "./search";
+import { discover, popularPeople, person, search, trending, trendingAll, type MediaType } from "./search";
 import { season, series, setWatched } from "./series";
 
 export type { SearchResult } from "./search";
@@ -34,6 +34,9 @@ export function createApi({
     if ((m = path.match(/^\/api\/person\/(\d+)$/))) return person(ctx, m[1]!);
     if ((m = path.match(/^\/api\/credits\/(movie|tv)\/(\d+)$/))) return credits(ctx, m[1] as MediaType, m[2]!);
     if ((m = path.match(/^\/api\/trending\/(movie|tv)$/))) return trending(ctx, m[1] as MediaType);
+    if (path === "/api/trending/all") return trendingAll(ctx);
+    if (path === "/api/people/popular") return popularPeople(ctx);
+    if ((m = path.match(/^\/api\/discover\/(movie|tv)$/))) return discover(ctx, m[1] as MediaType, url.searchParams.get("genre") ?? "");
     if ((m = path.match(/^\/api\/movie\/(\d+)$/))) return movie(ctx, m[1]!);
     if ((m = path.match(/^\/api\/tv\/(\d+)$/))) return series(ctx, m[1]!);
     if ((m = path.match(/^\/api\/tv\/(\d+)\/season\/(\d+)$/))) return season(ctx, Number(m[1]), Number(m[2]));

@@ -9,13 +9,37 @@ export type SearchResult = {
 };
 
 /** An actor, director or writer (server/api/search.ts). department is TMDB's "Acting", "Directing", "Writing"… */
-export type Person = { id: number; name: string; profilePath: string | null; department: string | null };
+export type Person = { id: number; name: string; profilePath: string | null; department: string | null; knownFor?: string[] };
 
-/** Titles and the people the query names, from one search. */
-export async function search(q: string): Promise<{ results: SearchResult[]; people: Person[] }> {
+/** Titles and the people the query names, from one search. top: whether the best hit is a person or a title. */
+export type SearchResponse = { results: SearchResult[]; people: Person[]; top: "person" | "title" | null };
+
+export async function search(q: string): Promise<SearchResponse> {
   const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
   if (!res.ok) throw new Error("Search failed");
-  return (await res.json()) as { results: SearchResult[]; people: Person[] };
+  return (await res.json()) as SearchResponse;
+}
+
+/** A hero slide on the phone's Explore: a trending film or series with its backdrop and up to two genres. */
+export type HeroItem = SearchResult & { backdropPath: string; genres: string[] };
+
+export async function fetchHero(): Promise<HeroItem[]> {
+  const res = await fetch("/api/trending/all");
+  if (!res.ok) throw new Error("Trending failed");
+  return ((await res.json()) as { results: HeroItem[] }).results;
+}
+
+export async function fetchPopularPeople(): Promise<Person[]> {
+  const res = await fetch("/api/people/popular");
+  if (!res.ok) throw new Error("People failed");
+  return ((await res.json()) as { people: Person[] }).people;
+}
+
+/** A genre's most popular films or series (TMDB genre id). */
+export async function fetchGenre(kind: "movie" | "tv", genre: number): Promise<SearchResult[]> {
+  const res = await fetch(`/api/discover/${kind}?genre=${genre}`);
+  if (!res.ok) throw new Error("Genre failed");
+  return ((await res.json()) as { results: SearchResult[] }).results;
 }
 
 export const searchTitles = async (q: string) => (await search(q)).results;

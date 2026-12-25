@@ -16,6 +16,9 @@ export type TmdbItem = {
   /** A search hit that is a person. */
   profile_path?: string | null;
   known_for_department?: string;
+  /** A person hit's best-known titles. */
+  known_for?: TmdbItem[];
+  backdrop_path?: string | null;
 };
 
 export type TmdbPerson = { id: number; name?: string; profile_path?: string | null; known_for_department?: string };

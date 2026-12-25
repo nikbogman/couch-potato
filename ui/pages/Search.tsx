@@ -7,11 +7,17 @@ import { PersonChip } from "../components/PersonChip";
 import { LoadError, Status } from "../components/Status";
 import { TrendingRow } from "../components/TrendingRow";
 import { useRemote } from "../remote/RemoteContext";
+import { PhoneExplore } from "./PhoneExplore";
 import styles from "./Search.module.css";
 
 const DEBOUNCE_MS = 300;
 
+/** Explore: the phone has its own (PhoneExplore); this is the TV's, a big field over trending rows and a card grid. */
 export function Search() {
+  return useRemote() ? <PhoneExplore /> : <TvSearch />;
+}
+
+function TvSearch() {
   const [params, setParams] = useSearchParams();
   const q = params.get("q") ?? "";
   const [text, setText] = useState(q);
@@ -35,17 +41,12 @@ export function Search() {
   });
   const results = q ? data?.results : undefined;
   const people = q ? (data?.people ?? []) : [];
-  const remote = useRemote();
 
   return (
     <div className={styles.page}>
-      {remote ? (
-        <h1 className={styles.h1}>Explore</h1>
-      ) : (
-        <label htmlFor="q" className={styles.label}>
-          Explore movies, series and people
-        </label>
-      )}
+      <label htmlFor="q" className={styles.label}>
+        Explore movies, series and people
+      </label>
       <div className={styles.field}>
         <svg
           aria-hidden="true"
@@ -65,9 +66,8 @@ export function Search() {
           name="q"
           type="search"
           enterKeyHint="search"
-          placeholder={remote ? "Movies, series, actors, directors" : "Dune, The Bear, Zendaya, Nolan…"}
-          aria-label={remote ? "Search movies, series, actors and directors" : undefined}
-          autoFocus={!remote} // on the phone it would pop the keyboard up on every visit
+          placeholder="Dune, The Bear, Zendaya, Nolan…"
+          autoFocus
           autoComplete="off"
           spellCheck={false}
           value={text}
@@ -77,14 +77,8 @@ export function Search() {
       </div>
       {!q && (
         <div className={styles.explore}>
-          {remote ? (
-            <TrendingRow title="Trending this week" kind="mixed" />
-          ) : (
-            <>
-              <TrendingRow title="Trending movies" kind="movie" />
-              <TrendingRow title="Trending TV" kind="tv" />
-            </>
-          )}
+          <TrendingRow title="Trending movies" kind="movie" />
+          <TrendingRow title="Trending TV" kind="tv" />
         </div>
       )}
       {!isError && people.length > 0 && (

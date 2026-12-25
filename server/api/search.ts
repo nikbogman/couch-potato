@@ -39,26 +39,35 @@ export const searchTitles = async (tmdb: Tmdb, q: string) =>
   (await tmdb.list("/search/multi", { query: q, include_adult: "false" })).map((i) => toResult(i)).filter((r) => r !== null);
 
 /** An actor, director or writer: a search hit, or the head of their page. */
-export type Person = { id: number; name: string; profilePath: string | null; department: string | null };
+export type Person = { id: number; name: string; profilePath: string | null; department: string | null; knownFor?: string[] };
 
-const toPerson = (i: { id: number; name?: string; profile_path?: string | null; known_for_department?: string }): Person => ({
-  id: i.id,
-  name: i.name ?? "",
-  profilePath: i.profile_path ?? null,
-  department: i.known_for_department || null,
-});
+/** Known-for titles shown under a person: a hint at who they are, not a filmography. */
+const KNOWN_FOR = 3;
+
+const toPerson = (i: { id: number; name?: string; profile_path?: string | null; known_for_department?: string; known_for?: TmdbItem[] }): Person => {
+  const p: Person = { id: i.id, name: i.name ?? "", profilePath: i.profile_path ?? null, department: i.known_for_department || null };
+  const known = (i.known_for ?? []).map((k) => k.title ?? k.name ?? "").filter(Boolean).slice(0, KNOWN_FOR);
+  if (known.length) p.knownFor = known;
+  return p;
+};
 
 /** People shown above the titles: enough to pick the one meant, not a directory. */
 const PEOPLE = 6;
 
-/** GET /api/search?q=: titles (movies and shows) and, separately, the people the query names. One TMDB call. */
+/**
+ * GET /api/search?q=: titles (movies and shows) and, separately, the people the query names. One TMDB call.
+ * top: whether TMDB's best hit is a person or a title (the phone's Top result), null with no hits.
+ */
 export async function search(ctx: Ctx, q: string) {
-  if (!q) return Response.json({ results: [], people: [] });
+  if (!q) return Response.json({ results: [], people: [], top: null });
   try {
-    const items = await ctx.tmdb.list("/search/multi", { query: q, include_adult: "false" });
+    const items = (await ctx.tmdb.list("/search/multi", { query: q, include_adult: "false" })).filter(
+      (i) => i.media_type === "person" || i.media_type === "movie" || i.media_type === "tv",
+    );
     return Response.json({
       results: items.map((i) => toResult(i)).filter((r) => r !== null),
       people: items.filter((i) => i.media_type === "person").slice(0, PEOPLE).map(toPerson),
+      top: items[0] ? (items[0].media_type === "person" ? "person" : "title") : null,
     });
   } catch {
     return fail(502, "TMDB request failed");
@@ -96,3 +105,48 @@ export async function person(ctx: Ctx, id: string) {
 
 /** GET /api/trending/:type */
 export const trending = (ctx: Ctx, type: MediaType) => results(ctx, `/trending/${type}/week`, {}, type);
+
+/** TMDB's genre ids, films' and series' together, for a hero's "Crime, Mystery". They don't change. */
+const GENRES: Record<number, string> = {
+  28: "Action", 12: "Adventure", 16: "Animation", 35: "Comedy", 80: "Crime", 99: "Documentary", 18: "Drama", 10751: "Family",
+  14: "Fantasy", 36: "History", 27: "Horror", 10402: "Music", 9648: "Mystery", 10749: "Romance", 878: "Sci-fi", 53: "Thriller",
+  10752: "War", 37: "Western", 10759: "Action", 10762: "Kids", 10765: "Sci-fi", 10766: "Soap", 10768: "War",
+};
+
+/** Hero slides on the phone's Explore: films and series trending this week that have a backdrop. */
+const HERO = 5;
+
+/** GET /api/trending/all: the week's films and series together, with backdrop and genres, for the hero. */
+export async function trendingAll(ctx: Ctx) {
+  try {
+    const items = await ctx.tmdb.list("/trending/all/week");
+    const hero = items
+      .filter((i) => i.backdrop_path)
+      .flatMap((i) => {
+        const r = toResult(i);
+        if (!r) return [];
+        const genres = [...new Set((i.genre_ids ?? []).map((g) => GENRES[g]).filter((g) => g !== undefined))].slice(0, 2);
+        return [{ ...r, backdropPath: i.backdrop_path!, genres }];
+      })
+      .slice(0, HERO);
+    return Response.json({ results: hero });
+  } catch {
+    return fail(502, "TMDB request failed");
+  }
+}
+
+/** GET /api/people/popular: who people are looking up this week, for the empty search. */
+export async function popularPeople(ctx: Ctx) {
+  try {
+    const items = await ctx.tmdb.list("/person/popular");
+    return Response.json({ people: items.slice(0, 12).map(toPerson) });
+  } catch {
+    return fail(502, "TMDB request failed");
+  }
+}
+
+/** GET /api/discover/:type?genre=80: a genre's most popular films or series. */
+export function discover(ctx: Ctx, type: MediaType, genre: string) {
+  if (!/^\d{1,6}$/.test(genre)) return Promise.resolve(fail(400, "genre must be a TMDB genre id"));
+  return results(ctx, `/discover/${type}`, { with_genres: genre, sort_by: "popularity.desc", include_adult: "false", "vote_count.gte": "50" }, type);
+}

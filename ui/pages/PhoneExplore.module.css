@@ -1,0 +1,542 @@
+/* The phone's Explore (designs: App · intended, Phone · Explore / search focused / results). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: calc(var(--space-6) + env(safe-area-inset-top)) var(--safe-x) var(--space-7);
+}
+
+.h1 {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* ---- Field: magnifier while browsing; a back arrow (and a clear ×) once searching ---- */
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.field.active {
+  gap: 6px;
+  padding: 0 6px 0 4px;
+}
+
+.field:focus-within {
+  box-shadow: 0 0 0 2px var(--text);
+}
+
+.glass {
+  flex: none;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  box-shadow: none; /* the field has the ring */
+  background: transparent;
+  color: var(--text);
+  font: 400 16px var(--font-body); /* 16px stops iOS zooming in on focus */
+}
+
+.input::placeholder {
+  color: var(--muted);
+}
+
+.input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.back,
+.clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+
+.back {
+  width: 40px;
+  height: 40px;
+  color: var(--text);
+}
+
+.clear {
+  width: 36px;
+  height: 36px;
+  color: var(--muted);
+}
+
+/* ---- Chips: Films · Series · People, one or none; with a count badge on results ---- */
+
+.chips {
+  display: flex;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chip.counted {
+  padding: 0 6px 0 14px;
+  color: var(--text);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--ink);
+}
+
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  box-sizing: border-box;
+  border-radius: var(--radius-full);
+  background: var(--surface-3);
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.chip[aria-pressed="true"] .count {
+  background: rgb(11 12 14 / 0.14);
+  color: var(--ink);
+}
+
+/* ---- Sections ---- */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Results' small caps headings: TOP RESULT, FILMS AND SERIES. */
+.label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.action {
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.results[aria-busy="true"] {
+  opacity: 0.6;
+}
+
+/* Trending films is a TrendingRow: it insets itself, so it steps out of the page padding. */
+.bleed {
+  margin: 0 calc(-1 * var(--safe-x));
+}
+
+/* ---- Hero: trending this week, swiped sideways ---- */
+
+.slides {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.slides::-webkit-scrollbar {
+  display: none;
+}
+
+.slides > li {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+
+.slide {
+  position: relative;
+  display: block;
+  height: 196px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--surface-2);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.placeholder {
+  flex: none;
+}
+
+.slide img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.slide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(11 12 14 / 0.92), rgb(11 12 14 / 0.2) 60%, transparent);
+}
+
+.slideText {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.slideText strong {
+  overflow: hidden;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slideText > span:last-child {
+  color: var(--text-soft);
+  font-size: 13px;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: #3a3e45;
+  transition: width 160ms ease-out;
+}
+
+.dots span[data-on] {
+  width: 18px;
+  background: var(--text);
+}
+
+/* ---- Browse by genre: 2×2 tiles with a colour dot ---- */
+
+.genres {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.genre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* ---- Search focused: recent, popular people, ideas ---- */
+
+.recent {
+  display: flex;
+  flex-direction: column;
+  margin: -6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recent li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  color: var(--muted);
+}
+
+.recent a {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 16px;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.remove {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
+  color: var(--muted);
+}
+
+.avatars {
+  display: flex;
+  gap: 14px;
+  margin: 0 calc(-1 * var(--safe-x));
+  padding: 0 var(--safe-x);
+  overflow-x: auto;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.avatars::-webkit-scrollbar {
+  display: none;
+}
+
+.avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 76px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.idea {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+/* ---- Rows: people and titles ---- */
+
+.photo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--text-soft);
+  font-size: calc(var(--size) * 0.3);
+  font-weight: 700;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: -4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 84px;
+}
+
+.rowLink {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.rowText strong {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top .rowText strong {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.role {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.poster {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 72px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* In one of your lists: a thin outline in the list's colour, drawn over the poster. */
+.poster[data-list]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px var(--mark);
+}
+
+.mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+}
+
+button.mark:disabled {
+  opacity: 0.5;
+}
+
+/* Every button here draws its own fill. */
+.back,
+.clear,
+.chip,
+.action,
+.genre,
+.remove,
+.idea,
+.mark {
+  border: 0;
+  cursor: pointer;
+}
+
+.back,
+.clear,
+.action,
+.remove,
+.mark {
+  padding: 0;
+  background: none;
+}
+
+.genre,
+.idea {
+  text-align: left;
+}
