@@ -7,6 +7,7 @@ import { WatchOnRow } from "../components/WatchOn";
 import { ScrollRow } from "../components/ScrollRow";
 import { ListToggles } from "../components/ListToggles";
 import { ListIcon } from "../components/ListBadge";
+import { invalidateCollection } from "../lib/collection";
 import { LoadError, PageMessage, Status } from "../components/Status";
 import { RelatedRows } from "../components/Recommendations";
 import { CastRow } from "../components/CastRow";
@@ -17,12 +18,17 @@ import { formatRuntime, timeLeft } from "../lib/format";
 import { useRemote } from "../remote/RemoteContext";
 import styles from "./Series.module.css";
 
-/** Mark episodes or a season watched; everything progress-shaped (Play, episode lists, Continue watching) refetches. */
+/** Mark episodes or a season watched; everything progress-shaped (Play, episode lists, Continue watching) and the lists refetch. */
 function useMarkWatched(id: number) {
   const qc = useQueryClient();
   return useMutation({
+    // One at a time per series: two marks at once would each see the other's episode unwatched, and it'd never reach Watched.
+    scope: { id: `mark-watched-${id}` },
     mutationFn: ({ season, watched, episode }: { season: number; watched: boolean; episode?: number }) => setWatched(id, season, watched, episode),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["progress"] }),
+    onSuccess: () => {
+      void invalidateCollection(qc);
+      return qc.invalidateQueries({ queryKey: ["progress"] });
+    },
   });
 }
 

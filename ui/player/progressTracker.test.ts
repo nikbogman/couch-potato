@@ -130,6 +130,21 @@ test("an episodechange for the episode already playing, or on a movie, changes n
   expect(saved).toEqual([]);
 });
 
+test("flush waits for saves already in flight, including the previous episode's", async () => {
+  const finish: (() => void)[] = [];
+  const tracker = createPlaybackTracker({ mediaType: "tv", id: 5, season: 1, episode: 1 }, () => new Promise<void>((resolve) => finish.push(resolve)));
+  tracker.onEvent(ev("pause", 990));
+  tracker.onEvent({ kind: "episodechange", currentTime: 0, duration: 1000, season: 1, episode: 2 });
+  let flushed = false;
+  const flushing = tracker.flush().then(() => (flushed = true));
+  await Bun.sleep(0);
+  expect(flushed).toBe(false);
+  expect(finish.length).toBe(1); // the save already sent is not sent again
+  finish[0]!();
+  await flushing;
+  expect(flushed).toBe(true);
+});
+
 test("exposes the position the player last reported, for reloading in another player", () => {
   const save = () => {};
   const t = createPlaybackTracker({ mediaType: "tv", id: 1, season: 1, episode: 1 }, save, () => 0);
