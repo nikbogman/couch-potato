@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { saveProgress } from "../lib/api";
+import { invalidateCollection } from "../lib/collection";
 import { type Target } from "../../shared/types";
 import type { PlayerEvent } from "./playerEvent";
 import type { PlayerAdapter } from "./adapters";
@@ -20,7 +21,11 @@ export function usePlayerProgress(target: Target | null, adapter: PlayerAdapter,
   const source = useRef<MessageEventSource | null>(null);
   const handle = useEffectEvent(onEvent);
   // Progress queries are stale the moment a save lands; refetch only after it has, or a page that mounts first reads the old row.
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["progress"] });
+  // The lists too (a finished title lands on Watched), but leaving doesn't wait for them: the phone keeps its lists mounted.
+  const invalidate = () => {
+    void invalidateCollection(queryClient);
+    return queryClient.invalidateQueries({ queryKey: ["progress"] });
+  };
 
   useEffect(() => {
     if (!target) return;

@@ -61,7 +61,15 @@ export function createPlaybackTracker(
   save: (target: Target, p: { position: number; duration: number }) => unknown,
   now: () => number = Date.now,
 ) {
-  const make = (target: Target) => createTracker((p) => save(target, p), now);
+  const sending = new Set<Promise<unknown>>(); // saves still on their way, for any episode
+  const make = (target: Target) =>
+    createTracker((p) => {
+      const sent = Promise.resolve(save(target, p));
+      const done = () => sending.delete(sent);
+      sending.add(sent);
+      void sent.then(done, done);
+      return sent;
+    }, now);
   let target = start;
   let current = make(target);
   return {
@@ -73,7 +81,11 @@ export function createPlaybackTracker(
         current.onEvent({ ...e, currentTime: 0, duration: 0 }); // those numbers may still describe the old episode
       } else current.onEvent(e);
     },
-    flush: () => current.flush(),
+    /** Saves what is new, then waits for every save in flight, so what is read afterwards includes them. */
+    async flush() {
+      const latest = current.flush(); // sends before the first await, as `pagehide` needs
+      await Promise.allSettled([...sending, latest]);
+    },
     get position() {
       return current.position;
     },

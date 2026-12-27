@@ -1,5 +1,5 @@
 // Client for /api/collection (server/collection): the To watch, Watched and Favourites lists.
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import type { SearchResult } from "./api";
 
 export type MediaType = SearchResult["mediaType"];
@@ -50,6 +50,9 @@ export function toggle(entry: Entry, pressed: List): Change {
 }
 
 const KEY = ["collection"] as const;
+
+/** For changes the server makes to the lists by itself (finishing a title adds it to Watched). */
+export const invalidateCollection = (qc: QueryClient) => qc.invalidateQueries({ queryKey: KEY });
 
 export function useEntry(mediaType: MediaType, id: number | string) {
   return useQuery({ queryKey: [...KEY, "entry", mediaType, String(id)], queryFn: () => fetchEntry(mediaType, id) });
