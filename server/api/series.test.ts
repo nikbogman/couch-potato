@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { createApi } from ".";
-import { memoryStore } from "../progress/testDb";
+import { memoryStores } from "../progress/testDb";
 
 const ep = (n: number, airDate: string | null) => ({
   episode_number: n, name: `Ep ${n}`, runtime: 40 + n, overview: `About ${n}`, still_path: `/s${n}.jpg`, air_date: airDate,
@@ -36,7 +36,10 @@ const tmdb = async (url: string) => {
   }
   return new Response("{}", { status: path.includes("/tv/999") ? 404 : 500 });
 };
-const makeApi = () => createApi({ apiKey: "KEY", fetch: tmdb as typeof globalThis.fetch, progress: memoryStore(), today: () => "2026-11-08" });
+const makeApi = () => {
+  const fetch = tmdb as typeof globalThis.fetch;
+  return createApi({ apiKey: "KEY", fetch, ...memoryStores(fetch), today: () => "2026-11-08" });
+};
 type Api = ReturnType<typeof makeApi>;
 
 const json = async (a: Api, path: string) => (await a(new Request(`http://x${path}`))).json() as Promise<any>;

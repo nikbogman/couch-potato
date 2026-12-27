@@ -1,11 +1,12 @@
 import { expect, test } from "bun:test";
 import { createApi } from ".";
-import { memoryStore } from "../progress/testDb";
+import { memoryStores } from "../progress/testDb";
 
 type Fetch = (url: string) => Promise<Response>;
 
 function api(fetch: Fetch) {
-  return createApi({ apiKey: "KEY", fetch: fetch as typeof globalThis.fetch, progress: memoryStore() });
+  const f = fetch as typeof globalThis.fetch;
+  return createApi({ apiKey: "KEY", fetch: f, ...memoryStores(f) });
 }
 const get = (a: ReturnType<typeof api>, q?: string) =>
   a(new Request(`http://x/api/search${q === undefined ? "" : `?q=${encodeURIComponent(q)}`}`));

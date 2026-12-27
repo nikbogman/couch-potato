@@ -58,13 +58,13 @@ export function createCollection(db: D1Like, userId: number, lookup: (k: Key) =>
     return view(e);
   }
 
-  /** Null if TMDB doesn't know the title. */
-  async function create(k: Key, e: Entry) {
+  /** Null if TMDB doesn't know the title. `onConflict` says what happens if it was added meanwhile; by default that throws. */
+  async function create(k: Key, e: Entry, onConflict = "") {
     const info = await lookup(k);
     if (!info) return null;
     await db
       .prepare(`insert into collection (user_id, media_type, tmdb_id, title, year, poster_path, status, added_at, watched_at, favourite)
-        values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)`)
+        values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10) ${onConflict}`)
       .bind(userId, k.mediaType, k.tmdbId, info.title, info.year, info.posterPath, e.status, e.addedAt, e.watchedAt, e.favourite ? 1 : 0)
       .run();
     return view(e);
@@ -82,6 +82,21 @@ export function createCollection(db: D1Like, userId: number, lookup: (k: Key) =>
       if (current?.status === status) return view(current);
       const next = status === "to_watch" ? toWatch(now()) : watched(current, now());
       return current ? update(k, next) : create(k, next);
+    },
+
+    /**
+     * Watched because it was played through, not asked for. Safe to run twice at once, and never overwrites a change
+     * the user makes meanwhile: a To watch title only has its status and watched date changed.
+     */
+    async addWatched(k: Key) {
+      const current = await find(k);
+      if (!current) await create(k, watched(current, now()), "on conflict do nothing");
+      else if (current.status === "to_watch") {
+        await db
+          .prepare(`update collection set status = 'watched', watched_at = ?4 where ${KEY} and status = 'to_watch'`)
+          .bind(userId, k.mediaType, k.tmdbId, now())
+          .run();
+      }
     },
 
     async setFavourite(k: Key, favourite: boolean) {

@@ -1,7 +1,8 @@
-import { CONTINUE_LIMIT, type Progress } from "../progress/store";
+import { CONTINUE_LIMIT, isFinished, justUnderFinished, type Progress } from "../progress/store";
 import { fail, noContent, notFound, type Ctx } from "./http";
 import type { MediaType } from "./search";
 import { nextFor } from "./series";
+import { addFinished } from "./watched";
 
 /** Season 0 is specials; episodes count from 1. */
 const validEpisode = (season: unknown, episode: unknown) =>
@@ -37,13 +38,27 @@ export async function saveProgress(ctx: Ctx, req: Request) {
     typeof duration !== "number" || !Number.isFinite(duration) || duration <= 0
   )
     return invalid();
-  await ctx.progress.save({
-    mediaType,
+  const key = {
+    mediaType: mediaType as MediaType,
     tmdbId: tmdbId as number,
     ...(mediaType === "tv" && { season: season as number, episode: episode as number }),
-    position,
-    duration,
-  });
+  };
+  // Only the save that takes a film or episode from unfinished to finished can add to Watched. Specials never do.
+  if (isFinished(position, duration) && !(mediaType === "tv" && season === 0) && !(await ctx.progress.get(key))?.finished) {
+    // Saved as unfinished first: if the add fails, or the request dies, the next save crosses the line again.
+    await ctx.progress.save({ ...key, position: justUnderFinished(duration), duration });
+    try {
+      await addFinished(
+        ctx,
+        mediaType === "movie"
+          ? { mediaType, tmdbId: key.tmdbId }
+          : { mediaType, tmdbId: key.tmdbId, season: season as number, episodes: [episode as number] },
+      );
+    } catch (status) {
+      if (status !== 404) return noContent(); // TMDB doesn't know it: nothing to retry
+    }
+  }
+  await ctx.progress.save({ ...key, position, duration });
   return noContent();
 }
 

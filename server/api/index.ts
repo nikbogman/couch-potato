@@ -1,4 +1,5 @@
 // `/api/*` routing. Each route's handler lives in the file named after its resource.
+import type { Collection } from "../collection/store";
 import type { ProgressStore } from "../progress/store";
 import { createTmdb } from "../tmdb/client";
 import { notFound, type Ctx } from "./http";
@@ -15,15 +16,17 @@ export function createApi({
   apiKey,
   fetch,
   progress,
+  collection,
   today = () => new Date().toISOString().slice(0, 10),
 }: {
   apiKey: string;
   /** Injectable for tests. */
   fetch?: typeof globalThis.fetch;
   progress: ProgressStore;
+  collection: Collection;
   today?: () => string;
 }) {
-  const ctx: Ctx = { tmdb: createTmdb(apiKey, fetch), progress, today };
+  const ctx: Ctx = { tmdb: createTmdb(apiKey, fetch), progress, collection, today };
 
   return async (req: Request): Promise<Response> => {
     const url = new URL(req.url);
