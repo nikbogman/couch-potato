@@ -2,9 +2,10 @@ import type { Progress } from "../progress/store";
 import type { TmdbTv } from "../tmdb/types";
 import { fail, noContent, notFound, rating, tmdbError, type Ctx } from "./http";
 import { nextEpisode, type Episode, type SeasonEpisodes } from "./nextEpisode";
+import { addFinished } from "./watched";
 
 /** Real seasons in order. Specials (season 0) and seasons TMDB lists with no episodes yet are left out everywhere. */
-const realSeasons = (tv: TmdbTv) =>
+export const realSeasons = (tv: TmdbTv) =>
   (tv.seasons ?? []).filter((s) => s.season_number > 0 && s.episode_count !== 0).sort((a, b) => a.season_number - b.season_number);
 const seasonNumbers = (tv: TmdbTv) => realSeasons(tv).map((s) => s.season_number);
 
@@ -82,6 +83,15 @@ export async function setWatched(ctx: Ctx, id: number, n: number, req: Request) 
       .map((e) => e.episode_number)
       .sort((a, b) => a - b);
     if (!aired.length) return notFound();
+    const finished = new Set((await ctx.progress.seasonProgress(id, n)).filter((p) => p.finished).map((p) => p.episode));
+    // Before marking, so that after a TMDB failure nothing is marked and pressing again retries.
+    if (n > 0 && aired.some((e) => !finished.has(e))) {
+      try {
+        await addFinished(ctx, { mediaType: "tv", tmdbId: id, season: n, episodes: aired });
+      } catch (status) {
+        if (status !== 404) throw status;
+      }
+    }
     await ctx.progress.markWatched(id, aired.map((e) => ({ season: n, episode: e })));
     return noContent();
   } catch (status) {

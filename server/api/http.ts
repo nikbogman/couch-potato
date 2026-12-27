@@ -1,3 +1,4 @@
+import type { Collection } from "../collection/store";
 import type { ProgressStore } from "../progress/store";
 import type { Tmdb } from "../tmdb/client";
 
@@ -5,6 +6,7 @@ import type { Tmdb } from "../tmdb/client";
 export type Ctx = {
   tmdb: Tmdb;
   progress: ProgressStore;
+  collection: Collection;
   /** Today as YYYY-MM-DD: episodes aired on or before it count. */
   today: () => string;
 };

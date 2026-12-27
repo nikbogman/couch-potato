@@ -23,7 +23,7 @@ I watch a lot of movies and series, and they were spread across **too many apps,
 ## Features
 
 - **TV home screen**: continue watching, trending, and my lists, built for reading from across the room.
-- **Lists**: to watch, watched and favourites, per account.
+- **Lists**: to watch, watched and favourites, per account. A film played past 90%, and a series with every episode out so far watched, go to Watched by themselves.
 - **Progress**: every film and episode resumes where I stopped; a series opens on the episode I'm on.
 - **Phone as remote**: search, browse and cast to a TV, with play, pause, seek, next episode and switch player.
 - **Watch anywhere**: play on the phone itself, and move playback between the phone and a TV without losing the position.

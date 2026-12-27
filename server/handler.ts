@@ -6,7 +6,8 @@ import { createAccounts, type Role, type User } from "./auth/accounts";
 import { accountRoute, publicRoute, type AuthDeps } from "./auth/routes";
 import { readCookie } from "./auth/session";
 import { playRedirect } from "./embed";
-import { collectionRoutes } from "./collection/routes";
+import { collectionRoutes, tmdbLookup } from "./collection/routes";
+import { createCollection } from "./collection/store";
 import { createProgressStore, type D1Like } from "./progress/store";
 import { createTmdb } from "./tmdb/client";
 
@@ -115,7 +116,16 @@ export function createApp(tmdbFetch?: typeof globalThis.fetch) {
   app.all("/api/collection/*", lists);
   app.all("/api/collection", lists);
 
-  app.all("/api/*", (c) => createApi({ apiKey: c.env.TMDB_API_KEY!, fetch: tmdbFetch, progress: createProgressStore(c.env.DB, c.get("user").id) })(c.req.raw));
+  app.all("/api/*", (c) => {
+    const apiKey = c.env.TMDB_API_KEY!;
+    const userId = c.get("user").id;
+    return createApi({
+      apiKey,
+      fetch: tmdbFetch,
+      progress: createProgressStore(c.env.DB, userId),
+      collection: createCollection(c.env.DB, userId, tmdbLookup(createTmdb(apiKey, tmdbFetch))),
+    })(c.req.raw);
+  });
 
   app.all("*", (c) => c.env.ASSETS.fetch(c.req.raw));
 

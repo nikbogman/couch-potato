@@ -1,6 +1,9 @@
 // Test helper: a D1-shaped wrapper over bun:sqlite with the real migrations applied, so the store's SQL runs for real in-process.
 import { Database } from "bun:sqlite";
 import { readdirSync, readFileSync } from "node:fs";
+import { tmdbLookup } from "../collection/routes";
+import { createCollection } from "../collection/store";
+import { createTmdb } from "../tmdb/client";
 import type { D1Like } from "./store";
 import { createProgressStore } from "./store";
 
@@ -20,3 +23,8 @@ export function memoryD1(): D1Like {
 }
 
 export const memoryStore = (now?: () => number, userId = 1, db = memoryD1()) => createProgressStore(db, userId, now);
+
+/** What createApi needs to store things: progress and lists sharing one database. */
+export function memoryStores(fetch: typeof globalThis.fetch, userId = 1, db = memoryD1()) {
+  return { progress: createProgressStore(db, userId), collection: createCollection(db, userId, tmdbLookup(createTmdb("KEY", fetch))) };
+}

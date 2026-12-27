@@ -14,6 +14,9 @@ export interface D1Like {
 
 /** An item counts as watched at this fraction. */
 const FINISHED_AT = 0.9;
+export const isFinished = (position: number, duration: number) => position >= duration * FINISHED_AT;
+/** The furthest position that doesn't count as watched yet. */
+export const justUnderFinished = (duration: number) => duration * FINISHED_AT * (1 - 1e-9);
 export const CONTINUE_LIMIT = 20;
 /** Candidates handed to the caller, who drops finished series and then applies CONTINUE_LIMIT. */
 // ponytail: a pile of completed series could crowd real ones out of the first 40; page it if that ever happens.
@@ -37,7 +40,7 @@ const toProgress = (r: Row): Progress => ({
   position: r.position,
   duration: r.duration,
   updatedAt: r.updated_at,
-  finished: r.position >= r.duration * FINISHED_AT,
+  finished: isFinished(r.position, r.duration),
 });
 
 /** `userId`'s watch progress on D1, one row per movie or episode (schema: migrations/). `now` is injectable for tests. */
@@ -92,6 +95,14 @@ export function createProgressStore(db: D1Like, userId: number, now: () => numbe
         .bind(userId, tmdbId, season)
         .all<Row>();
       return results.map(toProgress);
+    },
+    /** Every finished episode of a series. */
+    async finishedEpisodes(tmdbId: number): Promise<{ season: number; episode: number }[]> {
+      const { results } = await db
+        .prepare(`select season, episode from progress where user_id = ?1 and media_type = 'tv' and tmdb_id = ?2 and position >= duration * ${FINISHED_AT}`)
+        .bind(userId, tmdbId)
+        .all<{ season: number; episode: number }>();
+      return results;
     },
     /**
      * Mark episodes watched without playing them: a finished row (an existing one keeps its duration). Each gets a later

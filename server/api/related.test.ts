@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { createApi } from ".";
 import { createCollection } from "../collection/store";
-import { memoryD1, memoryStore } from "../progress/testDb";
+import { memoryD1, memoryStore, memoryStores } from "../progress/testDb";
 import { assembleRows, rankForYou, strongest } from "./related";
 
 const m = (id: number, extra: object = {}) => ({ id, title: `M${id}`, release_date: "2000-01-01", poster_path: null, ...extra });
@@ -73,7 +73,7 @@ test("related movie: franchise in release order, director's films, both genres, 
     "/person/172/movie_credits": { crew: [m(70, { job: "Writer", popularity: 99 }), m(71, { job: "Director", popularity: 1 }), m(72, { job: "Director", popularity: 5 })] },
     "/discover/movie": { results: [m(80)] },
   });
-  const res = await createApi({ apiKey: "K", fetch, progress: memoryStore() })(new Request("http://x/api/related/movie/603"));
+  const res = await createApi({ apiKey: "K", fetch, ...memoryStores(fetch) })(new Request("http://x/api/related/movie/603"));
   const { rows } = (await res.json()) as { rows: { kind: string; title: string; results: { id: number }[] }[] };
   expect(rows.map((r) => [r.title, ids(r.results)])).toEqual([
     ["The Matrix Collection", [604, 624860]],
@@ -88,7 +88,7 @@ test("related series: creator's shows by Creator/Writer credits; a failed side l
   const { fetch } = fakeTmdb({
     "/tv/95396": { id: 95396, name: "Severance", created_by: [{ id: 1, name: "Dan Erickson" }], genres: [], recommendations: { results: [{ id: 2, name: "Dark", media_type: "tv" }] } },
   });
-  const res = await createApi({ apiKey: "K", fetch, progress: memoryStore() })(new Request("http://x/api/related/tv/95396"));
+  const res = await createApi({ apiKey: "K", fetch, ...memoryStores(fetch) })(new Request("http://x/api/related/tv/95396"));
   expect(res.status).toBe(200);
   const { rows } = (await res.json()) as { rows: unknown[] };
   expect(rows).toEqual([{ kind: "suggested", title: "You might also like", results: [{ id: 2, mediaType: "tv", title: "Dark", year: null, posterPath: null }] }]);
@@ -96,7 +96,7 @@ test("related series: creator's shows by Creator/Writer credits; a failed side l
 
 test("related: an unknown title is a 404", async () => {
   const { fetch } = fakeTmdb({});
-  const res = await createApi({ apiKey: "K", fetch, progress: memoryStore() })(new Request("http://x/api/related/movie/1"));
+  const res = await createApi({ apiKey: "K", fetch, ...memoryStores(fetch) })(new Request("http://x/api/related/movie/1"));
   expect(res.status).toBe(404);
 });
 
@@ -104,9 +104,10 @@ test("for you: asks TMDB about what was watched and leaves it out of the answer"
   const progress = memoryStore();
   await progress.save({ mediaType: "movie", tmdbId: 603, position: 10, duration: 100 });
   const { fetch, called } = fakeTmdb({ "/movie/603/recommendations": { results: [m(603), m(604)] } });
-  const res = await createApi({ apiKey: "K", fetch, progress })(new Request("http://x/api/for-you"));
+  const { collection } = memoryStores(fetch);
+  const res = await createApi({ apiKey: "K", fetch, progress, collection })(new Request("http://x/api/for-you"));
   expect(ids(((await res.json()) as { results: { id: number }[] }).results)).toEqual([604]);
   expect(called).toEqual(["/3/movie/603/recommendations"]);
-  const empty = await createApi({ apiKey: "K", fetch, progress: memoryStore() })(new Request("http://x/api/for-you"));
+  const empty = await createApi({ apiKey: "K", fetch, ...memoryStores(fetch) })(new Request("http://x/api/for-you"));
   expect(await empty.json()).toEqual({ results: [] });
 });
