@@ -4,5 +4,6 @@
   "check": ["bun run typecheck", "bun test", "bun run build"],
   "preview": "bun run build && bun run dev",
   "deploy": "bun run build && bun run deploy",
-  "offLimits": ["migrations/**", "wrangler.jsonc", "backup*.sql", ".github/**"]
+  "offLimits": ["migrations/**", "wrangler.jsonc", "backup*.sql", ".github/**"],
+  "verify": { "map": "docs/features", "start": "bun scripts/verify.ts", "hosts": ["image.tmdb.org"] }
 }
