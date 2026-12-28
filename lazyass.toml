@@ -1,0 +1,23 @@
+# How lazyass works on this project: https://github.com/nikbogman/lazyass
+
+# Tests the code. All must pass before a pull request opens.
+check = ["bun run typecheck", "bun test", "bun run build"]
+
+# Prepares a fresh copy of the project.
+setup = ["bun install --frozen-lockfile"]
+
+# Git-ignored files the build needs. Agents can't read them.
+copy = [".env", ".dev.vars", "ui/player/*.local.ts"]
+
+# Agents must leave these alone: the database, deployment and backups.
+offLimits = ["migrations/**", "wrangler.jsonc", "backup*.sql", ".github/**"]
+
+# Shown in the pull request, never run.
+preview = "bun run build && bun run dev"
+deploy = "bun run build && bun run deploy"
+
+# How lazyass tries changes in the running app.
+[verify]
+map = "docs/features"
+start = "bun scripts/verify.ts"
+hosts = ["image.tmdb.org"] # posters
