@@ -13,3 +13,5 @@ dist/
 data/
 .shots/
 backup*.sql
+# Restored from skills-lock.json with `npx skills install`
+.claude/skills/
