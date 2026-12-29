@@ -1,8 +1,0 @@
-{
-  "setup": ["bun install --frozen-lockfile"],
-  "copy": [".env", ".dev.vars", "ui/player/*.local.ts"],
-  "check": ["bun run typecheck", "bun test", "bun run build"],
-  "preview": "bun run build && bun run dev",
-  "deploy": "bun run build && bun run deploy",
-  "offLimits": ["migrations/**", "wrangler.jsonc", "backup*.sql", ".github/**"]
-}
