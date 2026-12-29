@@ -36,7 +36,7 @@ One Cloudflare Worker serves the app and its API. A Durable Object passes messag
 
 Players are pluggable. The repo includes [one for films on a home server](embed-service/README.md), and my own build uses others that aren't part of this repo.
 
-The [architecture doc](docs/architecture.md) covers the details and my setup notes.
+Read more in [Architecture](docs/architecture.md) and [Setup](docs/setup.md).
 
 ## Credits
 

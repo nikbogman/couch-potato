@@ -77,33 +77,3 @@ A player runs in an iframe and exchanges `postMessage` events with the app. Each
 The included player is [`embed-service/`](../embed-service/README.md), which streams films from a folder on a home server. It plays films only, not series.
 
 Other players go in `ui/player/*.local.ts`, which git ignores. If a build has any, they replace the included player. One can be the default, and one can name another to fall back to if it stays silent for 15 seconds. My own build uses local players.
-
-## Setup notes
-
-These are mainly for me. Setup needs [Bun](https://bun.sh), a Cloudflare account and a [TMDB API key](https://www.themoviedb.org/settings/api).
-
-### Run locally
-
-```sh
-bun install
-cp .dev.vars.example .dev.vars   # add the TMDB key
-bun run build
-npx wrangler d1 migrations apply couch-potato --local
-bun scripts/owner.ts <name>      # creates the owner account
-bun run dev                      # also reachable from a phone on the same network
-```
-
-Run the checks with `bun test` and `bun run typecheck`.
-
-### Deploy
-
-```sh
-npx wrangler d1 migrations apply couch-potato --remote
-bun scripts/owner.ts <name> --remote   # first time, or to reset the password
-npx wrangler secret put TMDB_API_KEY
-npx wrangler secret put EMBED_BASE     # only for the included player
-npx wrangler secret put EMBED_SECRET   # only for the included player
-bun run deploy                         # builds first
-```
-
-Deploys run from my machine, because local players aren't in the repo.
