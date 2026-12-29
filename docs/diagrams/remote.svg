@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 500" width="860" height="500" role="img" aria-labelledby="t" font-family="'Segoe UI', system-ui, sans-serif">
+<title id="t">Pressing pause on the phone sends a message through a Cloudflare Worker to the big screen across the room.</title>
+<rect width="860" height="500" rx="16" fill="#0B0C0E"/>
+
+<!-- room -->
+<rect x="24" y="200" width="812" height="276" rx="12" fill="#15171B"/>
+<path d="M24 436H836V464a12 12 0 0 1-12 12H36a12 12 0 0 1-12-12Z" fill="#1E2126"/>
+
+<g transform="translate(-72)">
+<g fill="none" stroke="#A9AEB7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  <!-- cloud -->
+  <path d="M320 160A48 48 0 0 1 320 64A58 58 0 0 1 424 56A96 96 0 0 1 568 56A58 58 0 0 1 672 64A48 48 0 0 1 672 160Z" fill="#1A1D22"/>
+  <!-- low bench -->
+  <path d="M224 432V452M480 432V452"/>
+  <rect x="200" y="408" width="304" height="24" rx="4" fill="#2A2E35"/>
+  <!-- monitor -->
+  <path d="M336 392V406M368 392V406M312 407H392"/>
+  <rect x="232" y="256" width="240" height="136" rx="8" fill="#2A2E35"/>
+  <!-- couch -->
+  <path d="M572 440V452M780 440V452"/>
+  <path d="M568 392V336a16 16 0 0 1 16-16H768a16 16 0 0 1 16 16V392Z" fill="#2A2E35"/>
+  <path d="M676 320V376"/>
+  <rect x="568" y="376" width="216" height="32" rx="8" fill="#343942"/>
+  <path d="M676 376V408"/>
+  <path d="M544 376a16 16 0 0 1 32 0V408H776V376a16 16 0 0 1 32 0V432a8 8 0 0 1-8 8H552a8 8 0 0 1-8-8Z" fill="#2A2E35"/>
+  <!-- phone -->
+  <rect x="596" y="256" width="64" height="120" rx="10" fill="#0B0C0E"/>
+</g>
+
+<!-- film on the big screen -->
+<rect x="240" y="264" width="224" height="120" rx="3" fill="#4A515D"/>
+<circle cx="416" cy="296" r="12" fill="#D5D8DD"/>
+<path d="M240 352L296 304L336 340L376 312L464 368V381a3 3 0 0 1-3 3H243a3 3 0 0 1-3-3Z" fill="#23272E"/>
+<path d="M256 368H448" stroke="#6D747F" stroke-width="4" stroke-linecap="round"/>
+<path d="M256 368H336" stroke="#F2F3F5" stroke-width="4" stroke-linecap="round"/>
+
+<!-- phone controls -->
+<rect x="606" y="270" width="44" height="28" rx="3" fill="#4A515D"/>
+<path d="M606 294L618 282L627 290L635 284L650 296a3 3 0 0 1-3 2H609a3 3 0 0 1-3-3Z" fill="#23272E"/>
+<path d="M608 312H648" stroke="#4A515D" stroke-width="4" stroke-linecap="round"/>
+<path d="M608 312H624" stroke="#F2F3F5" stroke-width="4" stroke-linecap="round"/>
+<circle cx="628" cy="342" r="16" fill="#F5B544"/>
+<path d="M624 336V348M632 336V348" stroke="#0B0C0E" stroke-width="4"/>
+
+<!-- remote path -->
+<path d="M628 256V148a12 12 0 0 0-12-12H364a12 12 0 0 0-12 12V244" fill="none" stroke="#F5B544" stroke-width="3"/>
+<path d="M352 256L344 242H360Z" fill="#F5B544"/>
+
+<!-- database -->
+<g fill="none" stroke="#A9AEB7" stroke-width="2"><ellipse cx="436" cy="99" rx="8" ry="3"/><path d="M428 99V113a8 3 0 0 0 16 0V99"/></g>
+
+<g fill="#F2F3F5" font-size="16" font-weight="600">
+  <text x="496" y="80" text-anchor="middle">Cloudflare Worker</text>
+  <text x="232" y="244">Big screen</text>
+  <text x="644" y="244">Phone</text>
+</g>
+<g fill="#B4B9C2" font-size="14">
+  <text x="454" y="112">lists and progress</text>
+  <text x="612" y="244" text-anchor="end" fill="#F5B544">play, pause, seek</text>
+</g>
+</g>
+</svg>

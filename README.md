@@ -19,6 +19,8 @@ I watch a lot of films and series, and I wanted one place to track what I've see
 
 I also live in a small studio with a PC and a monitor instead of a TV. I wanted the couch experience anyway, without getting up to reach for the mouse. So the app looks like a TV, and my phone is the remote.
 
+![Pressing pause on the phone sends a message through a Cloudflare Worker to the big screen across the room.](docs/diagrams/remote.svg)
+
 ## What it does
 
 - **Tracks what I watch.** I keep lists of what to watch, what I've watched and my favourites. Finished films and series move to Watched by themselves.
@@ -30,9 +32,11 @@ I also live in a small studio with a PC and a monitor instead of a TV. I wanted 
 
 ## How it works
 
-![The big screen and phone talk to one Cloudflare Worker, which uses D1, a Durable Object and TMDB. The included player streams from a home server.](docs/architecture.svg)
-
 One Cloudflare Worker serves the app and its API. A Durable Object passes messages between the phone and the big screen, and D1 stores my lists and progress.
+
+A film can start on the phone and carry on at the same point on the big screen.
+
+![A film starts on the phone, moves to the big screen at the same position, and the phone becomes the remote, with every message passing through a Cloudflare Durable Object.](docs/diagrams/handoff.svg)
 
 Players are pluggable. The repo includes [one for films on a home server](embed-service/README.md), and my own build uses others that aren't part of this repo.
 

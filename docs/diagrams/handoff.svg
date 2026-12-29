@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 376" width="840" height="376" role="img" aria-labelledby="t" font-family="'Segoe UI', system-ui, sans-serif">
+<title id="t">A film starts on the phone, moves to the big screen at the same position, and the phone becomes the remote, with every message passing through a Cloudflare Durable Object.</title>
+<rect width="840" height="376" rx="16" fill="#0B0C0E"/>
+<g transform="translate(32 46)" fill="none" stroke="#A6A9AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="14" height="24" rx="3"/><path d="M12 21.5h4"/></g><text x="76" y="57" font-size="17" font-weight="600" fill="#F2F2F0">Phone</text><text x="76" y="76" font-size="14" fill="#A6A9AF">in the browser</text>
+<g transform="translate(32 174)" fill="none" stroke="#A6A9AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22h13a5 5 0 0 0 .6-9.96A8 8 0 0 0 6.4 13.2 4.5 4.5 0 0 0 8 22z"/></g><text x="76" y="185" font-size="17" font-weight="600" fill="#F2F2F0">Cloudflare</text><text x="76" y="204" font-size="14" fill="#A6A9AF">Durable Object</text>
+<g transform="translate(32 302)" fill="none" stroke="#A6A9AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="26" height="17" rx="2.5"/><path d="M9 25h10M14 20v5"/></g><text x="76" y="313" font-size="17" font-weight="600" fill="#F2F2F0">Big screen</text><text x="76" y="332" font-size="14" fill="#A6A9AF">in the browser</text>
+<rect x="192" y="32" width="184" height="56" rx="10" fill="#F5B544" stroke="#F5B544" stroke-width="1.5"/><text x="284" y="65" text-anchor="middle" font-size="16" font-weight="600" fill="#0B0C0E">Film plays</text>
+<rect x="384" y="32" width="424" height="56" rx="10" fill="#22252A" stroke="#3A3E45" stroke-width="1.5"/><text x="596" y="65" text-anchor="middle" font-size="16" font-weight="400" fill="#F2F2F0">Becomes the remote</text>
+<rect x="192" y="160" width="616" height="56" rx="10" fill="#22252A" stroke="#3A3E45" stroke-width="1.5"/><text x="500" y="193" text-anchor="middle" font-size="16" font-weight="400" fill="#F2F2F0">Passes messages</text>
+<rect x="192" y="288" width="184" height="56" rx="10" fill="none" stroke="#3A3E45" stroke-width="1.5" stroke-dasharray="4 4"/><text x="284" y="321" text-anchor="middle" font-size="16" font-weight="400" fill="#A6A9AF">Waiting</text>
+<rect x="384" y="288" width="424" height="56" rx="10" fill="#F5B544" stroke="#F5B544" stroke-width="1.5"/><text x="596" y="321" text-anchor="middle" font-size="16" font-weight="600" fill="#0B0C0E">Film carries on from 42:10</text>
+<path d="M408 88V151" stroke="#8B8F97" stroke-width="2"/><path d="M408 160l-6 -10h12z" fill="#8B8F97"/>
+<path d="M408 216V279" stroke="#8B8F97" stroke-width="2"/><path d="M408 288l-6 -10h12z" fill="#8B8F97"/>
+<path d="M552 88V151" stroke="#8B8F97" stroke-width="2"/><path d="M552 160l-6 -10h12z" fill="#8B8F97"/>
+<path d="M552 216V279" stroke="#8B8F97" stroke-width="2"/><path d="M552 288l-6 -10h12z" fill="#8B8F97"/>
+<path d="M696 160V97" stroke="#8B8F97" stroke-width="2"/><path d="M696 88l-6 10h12z" fill="#8B8F97"/>
+<path d="M696 288V225" stroke="#8B8F97" stroke-width="2"/><path d="M696 216l-6 10h12z" fill="#8B8F97"/>
+<circle cx="408" cy="122" r="11" fill="#0B0C0E" stroke="#8B8F97" stroke-width="1.5"/><text x="408" y="127" text-anchor="middle" font-size="14" font-weight="600" fill="#F2F2F0">1</text><text x="428" y="127" font-size="15" fill="#F2F2F0">Cast at 42:10</text>
+<circle cx="552" cy="122" r="11" fill="#0B0C0E" stroke="#8B8F97" stroke-width="1.5"/><text x="552" y="127" text-anchor="middle" font-size="14" font-weight="600" fill="#F2F2F0">2</text><text x="572" y="127" font-size="15" fill="#F2F2F0">Pause or seek</text>
+<circle cx="696" cy="122" r="11" fill="#0B0C0E" stroke="#8B8F97" stroke-width="1.5"/><text x="696" y="127" text-anchor="middle" font-size="14" font-weight="600" fill="#F2F2F0">3</text><text x="716" y="127" font-size="15" fill="#F2F2F0">Now playing</text>
+</svg>

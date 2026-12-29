@@ -1,8 +1,8 @@
 # Architecture
 
-couch potato runs on Cloudflare's free tier, with one Worker, one D1 database and one Durable Object class.
+Everything runs on Cloudflare's free tier, with one Worker, one D1 database and one Durable Object class.
 
-![The TV and phone talk to one Cloudflare Worker, which uses D1, a Durable Object and TMDB. The included player streams from a home server.](architecture.svg)
+![The phone controls the big screen through a Cloudflare Worker, which also uses TMDB and a D1 database, while video streams to the big screen straight from the included player on a home server.](diagrams/parts.svg)
 
 In this document, "TV" means any big screen running the app. Mine is a PC and a monitor.
 
@@ -27,6 +27,8 @@ Each account has one phone and any number of TVs. New accounts need an invite li
 
 - **Phones** sign in with a name and password. Signing in on a new phone signs the old one out.
 - **TVs** show a QR code and a six-character code that expire after five minutes. The phone scans or types it, names the TV and approves.
+
+![Pairing in three steps. The big screen shows a QR code, the phone scans it and approves, and the big screen is signed in.](diagrams/pairing.svg)
 
 The cookie holds a random token and the database keeps only its hash. Each TV has its own token, so unpairing one leaves the others signed in. Passwords are hashed with PBKDF2, and sign-in, pairing and invites are rate limited per IP.
 
