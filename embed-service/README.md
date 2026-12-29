@@ -1,73 +1,66 @@
 # embed-service
 
-couch potato's self-hosted player. It lists the films in a folder and plays them in an iframe, with HTTP Range
-for seeking. It doesn't transcode: files are served as they are.
+The player included with [couch potato](../README.md). It streams films from a folder on a home server into the app.
 
-## Files
+## Name your films
 
-Each film's path needs its TMDB id, the way Jellyfin or Plex name it:
+Each path needs a TMDB id, written the way Jellyfin or Plex does it. Files without one are skipped.
 
 ```
-/movies/The Matrix (1999) [tmdbid-603]/The Matrix (1999) [tmdbid-603].mp4
+/movies/The Matrix (1999) [tmdbid-603]/The Matrix (1999).mp4
 /movies/Heat (1995) {tmdb-949}.mp4
 ```
 
-Files without an id are skipped. Use MP4 with H.264 video and AAC audio: every desktop browser plays it. HEVC plays only
-where the OS has a decoder, and AC3/DTS audio plays silent in browsers. To convert without re-encoding the video:
+Files are served as they are, so they have to play in a browser already. MP4 with H.264 video and AAC audio is the safe choice. HEVC works only on some devices, and AC3 or DTS audio is silent.
+
+This converts the audio and keeps the video as it is.
 
 ```sh
 ffmpeg -i in.mkv -map 0:v:0 -map 0:a:0 -c:v copy -c:a aac -movflags +faststart "out [tmdbid-603].mp4"
 ```
 
-## Env
+## Run it
 
-| Var | |
-|---|---|
-| `MOVIES_DIR` | Folder to index (recursively). |
-| `EMBED_SECRET` | HMAC key for links. The app's Worker needs the same one. `openssl rand -hex 32` |
-| `APP_ORIGIN` | The app's origin, e.g. `https://couch.example.com`. Only it may frame the player (`frame-ancestors`), and the player only talks to it. |
-| `PORT` | Default `8080`. |
+The Docker setup expects [Caddy](https://caddyserver.com) on a shared network called `caddy`.
 
-## Routes
+1. Create a `.env` file in this folder.
 
-- `GET /api/movies`: `[{ id, title }]`.
-- `GET /embed/:id?exp=&sig=[&t=]`: the player page. `t` is the start in seconds.
-- `GET /stream/:id?exp=&sig=`: the file, with Range.
+   ```sh
+   MOVIES_PATH=/srv/movies                # your films, mounted read-only
+   EMBED_SECRET=                          # from `openssl rand -hex 32`
+   APP_ORIGIN=https://couch.example.com   # the only site allowed to show the player
+   ```
 
-`sig` is hex HMAC-SHA256(`EMBED_SECRET`, `id + exp`) and `exp` a unix time. The app's Worker makes these links
-(`/play/movie/:id` on the app redirects to `/embed/...`), so the homelab address and the key never reach the browser bundle.
+2. Start the service with `docker compose up -d --build`.
 
-```html
-<iframe src="https://embed.example.ts.net/embed/603?exp=1767225600&sig=…" allow="autoplay; fullscreen" allowfullscreen></iframe>
-```
+3. Add it to your Caddyfile. The app uses HTTPS, so the player has to as well.
 
-The page posts `{ source: "self-player", event, currentTime, duration }` to the parent and takes `{ action }` commands
-(play, pause, seek, setVolume, mute, unmute, getStatus), so the app's dock, progress and phone remote work with it.
+   ```caddyfile
+   embed.example.ts.net {
+   	reverse_proxy embed:8080
+   }
+   ```
 
-## Run
+4. Give the app the player's address as `EMBED_BASE`, and the same `EMBED_SECRET`. [Setup](../docs/setup.md) shows where they go.
+
+I use a Tailscale address, so every device that plays films needs Tailscale.
+
+To run it without Docker, use `bun install`, then start it with the folder in `MOVIES_DIR`.
 
 ```sh
-bun install
 MOVIES_DIR=/path/to/movies EMBED_SECRET=… APP_ORIGIN=http://localhost:8787 bun index.ts
-bun test
 ```
 
-Docker, behind Caddy on the `caddy` network, movies mounted read-only (`docker-compose.yml`):
+It listens on port 8080 unless `PORT` is set. Run the tests with `bun test`.
 
-```sh
-MOVIES_PATH=/srv/movies EMBED_SECRET=… APP_ORIGIN=https://couch.example.com docker compose up -d --build
-```
+## How it works
 
-```caddyfile
-embed.example.ts.net {
-	reverse_proxy embed:8080
-}
-```
+| Route | Returns |
+|---|---|
+| `/embed/:id` | The player page, starting at `t` seconds if given |
+| `/stream/:id` | The film, with HTTP Range support for seeking |
+| `/api/movies` | The id and title of every film, without a signature |
 
-The app is served over HTTPS, so the player must be too (an http iframe is blocked as mixed content). On a tailnet, Caddy
-gets a certificate for the `*.ts.net` name; every machine that watches needs Tailscale. Then, for the app:
+The player page and the film need a signed link that expires. The app's Worker creates it, with `sig` as the hex HMAC-SHA256 of the id followed by `exp`, a Unix time. This keeps the server's address and key out of the app's code.
 
-```sh
-npx wrangler secret put EMBED_BASE     # https://embed.example.ts.net
-npx wrangler secret put EMBED_SECRET
-```
+The page reports playback to the app with `postMessage`, and takes commands such as play, pause and seek the same way.
